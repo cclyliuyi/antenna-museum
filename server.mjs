@@ -17,13 +17,18 @@ const MIME = {
 http.createServer((req, res) => {
   let p = decodeURIComponent((req.url || '/').split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
-  p = path.normalize(p).replace(/^([/\]|\.\.)+/, '');
+  p = p.split('\\').join('/');
+  if (p.includes('..')) {
+    res.writeHead(400, { 'Content-Type': 'text/plain' });
+    return res.end('bad request');
+  }
+  p = p.replace(/^\/+/, '');
   const file = path.join(process.cwd(), p);
-  if (file.startsWith(process.cwd()) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+  if (fs.existsSync(file) && fs.statSync(file).isFile()) {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   } else {
-    res.writeHead(302, { Location: ORIGIN + (req.url || '/') });
+    res.writeHead(302, { Location: ORIGIN + '/' + p });
     res.end();
   }
 }).listen(PORT, '0.0.0.0', () => console.log(`antenna museum on http://0.0.0.0:${PORT}`));
