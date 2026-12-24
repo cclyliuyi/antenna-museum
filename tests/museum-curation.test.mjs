@@ -120,9 +120,9 @@ test('applyMuseumCuration blocks audit overrides from polluting clean curatorial
   assert.ok(merged.curatorialStoryTitle.includes('1946'));
 });
 
-test('full 197-exhibit audit: zero audit curatorialNotes, zero dry gain/beam, zero empty platforms, zero unbalanced $', () => {
+test('full 202-exhibit audit: zero audit curatorialNotes, zero dry gain/beam, zero empty platforms, zero unbalanced $', () => {
   const records = loadAll179Exhibits();
-  assert.equal(records.length, 197, 'Expected all 197 exhibits');
+  assert.equal(records.length, 202, 'Expected all 202 exhibits');
 
   const auditNotes = records.filter((r) => isAuditNote(r.final.curatorialNote));
   assert.deepEqual(
@@ -201,6 +201,12 @@ test('subject alignment for previously mismatched exhibits and new exhibits 180-
   assert.ok(byId['195'].curatorialStory.includes('Alù') && byId['195'].nameZh.includes('非互易'));
   assert.ok(byId['196'].curatorialStory.includes('Rogers') && byId['196'].nameZh.includes('力学屈曲'));
   assert.ok(byId['197'].curatorialStory.includes('Nature Photonics') && byId['197'].nameZh.includes('谷霍尔'));
+  // New exhibits 198-202 (worldwide missing antenna classes)
+  assert.ok(byId['198'].curatorialStory.includes('Hayes') && byId['198'].nameZh.includes('鸟笼'));
+  assert.ok(byId['199'].curatorialStory.includes('Kock') && byId['199'].nameZh.includes('凹透镜'));
+  assert.ok(byId['200'].curatorialStory.includes('Alford') && byId['200'].nameZh.includes('阿尔福德'));
+  assert.ok(byId['201'].curatorialStory.includes('COMSAT') && byId['201'].nameZh.includes('环面'));
+  assert.ok(byId['202'].curatorialStory.includes('Goubau') && byId['202'].nameZh.includes('古鲍'));
 });
 
 test('bundle wraps __MuseumArchiveSection and default observation block in KaTeX ew wrapper', () => {

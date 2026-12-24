@@ -844,7 +844,7 @@ export const MUSEUM_CURATIONS = {
   '171': {
     curatorialStoryTitle: '馆藏终章 · 贯通万物的一条积分公式',
     curatorialStory:
-      '恭喜你走到天线博物馆的哲学终章。天线的形态永远穷举不完，但走出这座展馆时，愿你心里留下的不只是 197 个名字，而是那条贯通万物的矢量位积分公式 $\\mathbf{A} = \\frac{\\mu_0}{4\\pi}\\iiint \\mathbf{J}\\cdot G\\,\\mathrm{d}V\'$——从 1887 年卡尔斯鲁厄暗室里的第一束火花、飞出太阳系的铍铜卷尺长臂，到透气金纳米网、活橡树、暗物质铜腔与 $4\\,\\mathrm{km}$ 引力波时空干涉臂，世间万物皆在宇宙的波纹里彼此应答。',
+      '恭喜你走到天线博物馆的哲学终章。天线的形态永远穷举不完，但走出这座展馆时，愿你心里留下的不只是 202 个名字，而是那条贯通万物的矢量位积分公式 $\\mathbf{A} = \\frac{\\mu_0}{4\\pi}\\iiint \\mathbf{J}\\cdot G\\,\\mathrm{d}V\'$——从 1887 年卡尔斯鲁厄暗室里的第一束火花、飞出太阳系的铍铜卷尺长臂，到透气金纳米网、活橡树、暗物质铜腔与 $4\\,\\mathrm{km}$ 引力波时空干涉臂，世间万物皆在宇宙的波纹里彼此应答。',
   },
   '172': {
     curatorialStoryTitle: '馆史轶闻 · 成都华日“频谱宝塔”：四层全侧向圆阵装下全频谱测向世界',
@@ -975,6 +975,31 @@ export const MUSEUM_CURATIONS = {
     curatorialStoryTitle: '馆史轶闻 · 诺奖拓扑物理走入微波暗室：冲过两个 120° 刀锋急弯竟然“零反射”',
     curatorialStory:
       '任何射频工程师都知道，微波波导绝不能随便折出锐利急弯，否则剧烈的背向反射会让信号全弹回源端。但把 2016 年诺贝尔物理学奖的拓扑物态思想搬上 CNC 铝板后，奇迹发生了：研究人员把平板上半区铣成朝上的等边三角铝柱阵，下半区铣成上下倒置的三角铝柱阵，在两片贝里曲率符号相反的“谷霍尔光子晶体（VPC）”之间拼出一条带两个 $120^\\circ$ 刀锋急弯的 Z 形边界通道。受能谷—动量锁定保护，从左端 SMA 注入的电磁波如同坐上单向磁悬浮轨道，连续拐过两个锐角急弯、甚至遇上局部柱体缺损都不会发生背向散射，径直冲到右端渐变喇叭口干脆利落地辐射出去！实物与文献出处：Y. Yang, Y. Yamagami, X. Yu, P. Pitchappa, J. Webber, B. Zhang, M. Fujita, T. Nagatsuma & R. Singh (新加坡南洋理工大学 / 大阪大学), "Terahertz topological photonics for on-chip communication", Nature Photonics 14, 446–451 (2020) 及微波全金属谷霍尔边界态端射天线实机原型。',
+  },
+  '198': {
+    curatorialStoryTitle: '馆史轶闻 · 医院 MRI 隧道里的幕后功臣：1985 年 Cecil Hayes 发明的“射频鸟笼”',
+    curatorialStory:
+      '每个人躺进医院核磁共振（MRI）机器做脑部检查时，护士都会在头部扣上一只白色圆筒状的“头盔”——拆开外壳，里面藏着射频工程史上最著名的近场容积天线：鸟笼线圈（Birdcage Coil）。1980 年代早期临床 MRI 只能用简陋的鞍形线圈，脑袋边缘和中心的射频磁场明暗不均，图像噪点重、扫描慢。1985 年通用电气医疗的 Cecil E. Hayes 灵机一动，把 8 到 16 根铜带竖棱与上下两端环焊成一座圆筒鸟笼，在铜带上嵌满高 $Q$ 无磁片式电容，让整座鸟笼化作一条首尾相接的周期 LC 传输线谐振器——在 $m = 1$ 基模下，柱面电流天然呈精准余弦分布，在整座中空头腔内铸造出近乎绝对均匀的圆极化横向射频磁场 $B_1^+$，一举把发射比吸收率（SAR）砍半、图像信噪比拉升 $41\\%$，成为四十余年来全球数万台临床 MRI 不可替代的黄金标准。实物与文献出处：C. E. Hayes, W. A. Edelstein, J. F. Schenck, O. M. Mueller & M. Eash (GE Corporate R&D), "An Efficient, Highly Homogeneous Radiofrequency Coil for Whole-Body NMR Imaging at 1.5 T", Journal of Magnetic Resonance 63(3), 622–628 (1985)。',
+  },
+  '199': {
+    curatorialStoryTitle: '馆史轶闻 · 1946 贝尔实验室的“反常凹透镜”：把平行铝板做成人类第一代人工超材料',
+    curatorialStory:
+      '如果让你给 1951 年横贯美国东西海岸的 AT&T 电视与长途电话微波铁塔造一面三米宽的聚焦透镜，实心玻璃或塑料透镜会重达数吨、沉得压垮铁塔。1946 年贝尔实验室的 Winston E. Kock 翻开波导教科书灵光乍现：两片间距略大于半波长的平行金属板之间，电磁波的相速比真空光速还快，等效折射率竟然小于 $1$（$n < 1$）！于是 Kock 把几十片轻薄铝板等距排在方框里，把中间掏薄、边缘留厚，造出了一面与光学直觉完全相反的“微波聚焦凹透镜”——中心通道波前慢走、边缘宽厚铝板通道加速超车，球面波穿过凹镜后竟奇迹般拉成笔直的平面波！今天风靡全球的超材料（Metamaterial）与近零折射率（ENZ）天线，正是沿着 Kock 这面 1946 年的平行铝板凹透镜开启了人工介质的壮阔征程。实物与文献出处：W. E. Kock (Bell Telephone Laboratories), "Metal-Lens Antennas", Proceedings of the IRE 34(11), 828–836 (1946)；AT&T TD-2 横贯北美微波中继网实机透镜铁塔。',
+  },
+  '200': {
+    curatorialStoryTitle: '馆史轶闻 · 1940 年 Andrew Alford 的电流折叠魔术：守护全球民航八十年的 VOR 水平环',
+    curatorialStory:
+      '在 GPS 尚未诞生的半个世纪里，全球民航客机全靠遍布机场与航路的白色圆锥形“大礼帽”——甚高频全向信标台（VOR, $108\\text{–}118\\,\\mathrm{MHz}$）辨别方位。为了躲开地面垂直建筑反射引起的导航误差，VOR 必须发射极其纯净的水平极化 $360^\\circ$ 全向电波，可普通水平偶极子两端自带死角盲区。1940 年无线电大师 Andrew Alford 提交了一项巧夺天工的专利：把四片铝合金条折成一座向中心内凹的对称方环，四对紧贴并行的内折径向馈线电流大小相等、方向相反，辐射恰好彼此归零；外围四条边上的电流则首尾同相流淌成一只均匀水平大环，在水平面 $360^\\circ$ 绽放出近乎完美的无盲区纯水平全向波束！直到今天，全球每一架起降客机的导航仪表盘上，依然跳动着 Alford Loop 发出的精准航向信号。实物与文献出处：A. Alford & A. G. Kandoian (Mackay Radio / ITT), "Ultra-High-Frequency Loop Antennas", Trans. AIEE 59, 843–848 (1940) & US Patent 2,283,897 (1942)。',
+  },
+  '201': {
+    curatorialStoryTitle: '馆史轶闻 · 一面纹丝不动的宽银幕铝镜，如何一口气同时收看 35 颗同步卫星？',
+    curatorialStory:
+      '1970 年代卫星电视刚刚兴起，电视台与电信地球站很快遭遇了一场尴尬的“天线森林危机”：每一颗地球同步卫星都需要一面直径数米的抛物面大锅单独瞄准，院子里密密麻麻排开几十面大锅既占地又烧钱。1974 年美国通信卫星公司（COMSAT Labs）的 Geoffrey Hyde 团队提出惊艳业界的抛物环面天线（Parabolic Torus），随后由 ATCi 商用化为广电界家喻户晓的 Simulsat® 多星宽银幕天线：它的垂直截面是一条精准聚焦的偏置抛物线，水平方向则顺着同步轨道圆弧延伸扫掠。整面巨镜铸在地面纹丝不动，工程师只需在前方弧形焦轨上像挂灯笼一样逐个卡上波纹喇叭与高频头，就能让一面反射镜同时与横跨 $70^\\circ$ 赤道上空的 $35$ 颗以上同步卫星并发通信，单靠一把扳手增减喇叭就能随时加星换星！实物与文献出处：G. Hyde, R. W. Kreutel & L. V. Smith (COMSAT Labs), "The Unattended Earth Terminal Multiple-Beam Torus Antenna", COMSAT Technical Review 4(2), 231–262 (1974)；ATCi Simulsat® 5 / 7 多星环面商用反射面实机。',
+  },
+  '202': {
+    curatorialStoryTitle: '馆史轶闻 · 1950 年 Georg Goubau 的单线魔法：一根孤零零的漆包铜丝也能传微波',
+    curatorialStory:
+      '中学物理课本反复叮嘱我们：电信号传输必须有“去线”和“回线”两根导体。1950 年，德国物理学家 Georg Goubau 在美国陆军信号兵实验室里上演了一场让同行瞠目结舌的演示——两座相隔几十米的旋压黄铜圆锥喇叭遥遥相对，中间竟然只拉着一根孤零零的细漆包铜丝，没有外屏蔽网、没有第二根回线，数吉赫兹的微波能量却以极低损耗呼啸而过！原来早在 1899 年索末菲就预言过单导线表面波，但裸铜丝场分布太松散、轻轻一碰就漏光；Goubau 敏锐地发现只要给单铜丝镀上一层薄薄的聚乙烯或漆膜慢波介质，就能把 $\\mathrm{TM}_{01}$ 径向表面波牢牢束缚在导线外围空气柱内，再用两端的圆锥黄铜喇叭把同轴 TEM 模式平滑转进转出。它不仅催生了早年超低损耗单线馈线，更在今天演变为太赫兹单导线波导与 6G 表面波漏波天线的重要源头（与馆藏 #109 周期缝隙漏泄同轴电缆正好构成导行表面波的绝佳双璧）。实物与文献出处：G. Goubau, "Surface Waves and Their Application to Transmission Lines", Journal of Applied Physics 21(11), 1119–1128 (1950) & US Patent 2,685,068 (1954)。',
   },
 };
 

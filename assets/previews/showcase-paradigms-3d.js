@@ -4642,6 +4642,495 @@
         }
       },
     },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.198 — 磁共振成像（MRI）鸟笼射频容积线圈 (Hayes 1985 Birdcage RF Coil)
+    // 12 copper rungs + top/bottom segmented end-rings w/ chip capacitors +
+    // translucent acrylic bore + rotating uniform circularly-polarized B1+ field!
+    // ════════════════════════════════════════════════════════════════════════
+    '198': {
+      yaw0: 0.48,
+      pitch0: -0.44,
+      yawSwing: 0.28,
+      swingRate: 0.34,
+      dist: 5.15,
+      hudColor: 'rgba(14, 116, 144, 0.94)',
+      hudText: ({ deg }) => `MRI 鸟笼容积线圈 · m=1 余弦电流 · 旋转均匀圆极化 B1+ · ωt = ${deg}°`,
+      render({ ctx, proj, items, elapsed, wt, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.76, 0, 1.70, 1.70, 0.08);
+
+        const R = 0.62;
+        const yBot = -0.54, yTop = 0.54;
+        const N = 12;
+
+        // 1. Subtle translucent acrylic cylindrical coil former
+        const segs = 24;
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2;
+          const a1 = ((i + 1) / segs) * Math.PI * 2;
+          const rA = R - 0.035;
+          addQuad(items, proj, ctx, [
+            [Math.cos(a0) * rA, yBot, Math.sin(a0) * rA],
+            [Math.cos(a1) * rA, yBot, Math.sin(a1) * rA],
+            [Math.cos(a1) * rA, yTop, Math.sin(a1) * rA],
+            [Math.cos(a0) * rA, yTop, Math.sin(a0) * rA],
+          ], 'rgba(203, 213, 225, 0.14)', 'rgba(148, 163, 184, 0.18)', 0.45, 0.35);
+        }
+
+        // 2. Top & bottom copper end-rings segmented by non-magnetic high-Q ceramic chip capacitors
+        const bandH = 0.07;
+        for (let i = 0; i < N; i++) {
+          const a0 = (i / N) * Math.PI * 2;
+          const a1 = ((i + 1) / N) * Math.PI * 2;
+          const am = (a0 + a1) * 0.5;
+          const daCap = 0.075;
+          for (const yr of [yBot, yTop]) {
+            // Left and right copper arc segments flanking each end-ring capacitor
+            for (const [s0, s1] of [[a0, am - daCap], [am + daCap, a1]]) {
+              addShadedQuad(items, proj, ctx, [
+                [Math.cos(s0) * R, yr - bandH * 0.5, Math.sin(s0) * R],
+                [Math.cos(s1) * R, yr - bandH * 0.5, Math.sin(s1) * R],
+                [Math.cos(s1) * R, yr + bandH * 0.5, Math.sin(s1) * R],
+                [Math.cos(s0) * R, yr + bandH * 0.5, Math.sin(s0) * R],
+              ], COPPER_PLATE, 'rgba(124,45,18,0.52)', 0.6, 0.05);
+            }
+            // Non-magnetic ceramic chip capacitor straddling end-ring gap
+            const cx = Math.cos(am) * (R + 0.015), cz = Math.sin(am) * (R + 0.015);
+            addBox(items, proj, ctx, cx, yr, cz, 0.085, 0.085, 0.085, [216, 230, 238], 'rgba(71,85,105,0.65)', -0.02);
+          }
+
+          // 3. Vertical copper birdcage rungs with live m=1 cosine current I_n(t) = cos(phi_n - wt)
+          const wRung = 0.055;
+          const c0 = Math.cos(a0 - wRung), s0 = Math.sin(a0 - wRung);
+          const c1 = Math.cos(a0 + wRung), s1 = Math.sin(a0 + wRung);
+          addShadedQuad(items, proj, ctx, [
+            [c0 * R, yBot, s0 * R],
+            [c1 * R, yBot, s1 * R],
+            [c1 * R, yTop, s1 * R],
+            [c0 * R, yTop, s0 * R],
+          ], COPPER_PLATE, 'rgba(124,45,18,0.55)', 0.65, 0.06);
+
+          // Live current arrow along each rung proportional to cos(a0 - wt)
+          if (e > 0.06) {
+            const curr = Math.cos(a0 - wt);
+            if (Math.abs(curr) > 0.16) {
+              const rOut = R + 0.055;
+              const rx = Math.cos(a0) * rOut, rz = Math.sin(a0) * rOut;
+              const halfL = 0.34 * Math.abs(curr) * e;
+              const dir = curr > 0 ? 1 : -1;
+              const col = curr > 0
+                ? `rgba(234, 88, 12, ${(0.88 * Math.abs(curr) * e).toFixed(2)})`
+                : `rgba(2, 132, 199, ${(0.88 * Math.abs(curr) * e).toFixed(2)})`;
+              addArrow3D(items, proj, ctx, [rx, -halfL * dir, rz], [rx, halfL * dir, rz], col, 2.0, 5.5, -0.14);
+            }
+          }
+        }
+
+        // 4. Quadrature dual-port 0° / 90° coax BNC/SMA feed connectors at bottom ring
+        for (const ang of [0, Math.PI * 0.5]) {
+          const px = Math.cos(ang) * (R + 0.14), pz = Math.sin(ang) * (R + 0.14);
+          addBox(items, proj, ctx, px, yBot - 0.06, pz, 0.15, 0.11, 0.15, GOLD_PATCH, 'rgba(113,63,18,0.65)', 0.02);
+          addLine(items, proj, ctx, [Math.cos(ang) * R, yBot, Math.sin(ang) * R], [px, yBot - 0.06, pz], 'rgba(180,83,9,0.85)', 2.4, 0.0);
+        }
+
+        // 5. Uniform rotating circularly-polarized transverse B1+ magnetic field inside hollow bore!
+        const bVis = Math.max(0.55, e);
+        const bx = Math.cos(wt), bz = Math.sin(wt);
+        const halfB = 0.38 * bVis;
+        for (const yy of [-0.28, 0, 0.28]) {
+          for (const off of [-0.18, 0, 0.18]) {
+            const ox = -bz * off, oz = bx * off;
+            addArrow3D(items, proj, ctx,
+              [ox - bx * halfB, yy, oz - bz * halfB],
+              [ox + bx * halfB, yy, oz + bz * halfB],
+              `rgba(2, 132, 199, ${(0.95 * bVis).toFixed(2)})`, 2.4, 6.2, -0.45);
+          }
+        }
+        // Reference circle indicating smooth circular rotation of B1+ in the transverse plane
+        for (let k = 0; k < 24; k++) {
+          const p0 = (k / 24) * Math.PI * 2, p1 = ((k + 1) / 24) * Math.PI * 2;
+          addLine(items, proj, ctx,
+            [Math.cos(p0) * 0.40, 0, Math.sin(p0) * 0.40],
+            [Math.cos(p1) * 0.40, 0, Math.sin(p1) * 0.40],
+            `rgba(20, 184, 166, ${(0.55 * bVis).toFixed(2)})`, 1.4, -0.30);
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.199 — 贝尔实验室金属板人工介质凹透镜天线 (Kock 1946 Metal-Plate Lens, n < 1)
+    // Parallel concave aluminum waveguide plates + rear brass pyramidal feed horn +
+    // spherical wave entering -> accelerated outer channels -> flat collimated plane wave!
+    // ════════════════════════════════════════════════════════════════════════
+    '199': {
+      yaw0: 0.52,
+      pitch0: -0.32,
+      yawSwing: 0.24,
+      swingRate: 0.32,
+      dist: 4.95,
+      hudColor: 'rgba(15, 118, 110, 0.94)',
+      hudText: ({ deg }) => `Kock 金属板凹透镜 · n < 1 (vp > c) 边缘加速准直 · ωt = ${deg}°`,
+      render({ ctx, proj, items, elapsed, wt, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.96, 0, 2.55, 1.50, 0.08);
+
+        // 1. Dark lab mounting base & outer square lens frame at x = 0.05
+        const xLens = 0.08;
+        addBox(items, proj, ctx, xLens, -0.88, 0, 0.62, 0.12, 1.38, BLACK_ANO, 'rgba(15,23,42,0.55)', 0.9);
+        // Top & bottom aluminum frame rails holding parallel plates
+        addBox(items, proj, ctx, xLens, 0.74, 0, 0.84, 0.07, 1.32, ALU_DARK, 'rgba(51,65,85,0.55)', 0.35);
+        addBox(items, proj, ctx, xLens, -0.74, 0, 0.84, 0.07, 1.32, ALU_DARK, 'rgba(51,65,85,0.55)', 0.35);
+
+        // 2. Stack of 11 parallel vertical brushed aluminum concave waveguide plates!
+        // Each plate is thin at y=0 (center) and wide at y=±0.68 (concave lens profile for n < 1 focusing!)
+        const nPlates = 11;
+        const ySegs = 8;
+        const halfH = 0.69;
+        for (let p = 0; p < nPlates; p++) {
+          const pz = -0.58 + (p / (nPlates - 1)) * 1.16;
+          for (let s = 0; s < ySegs; s++) {
+            const u0 = -1 + (2 * s) / ySegs;
+            const u1 = -1 + (2 * (s + 1)) / ySegs;
+            const y0 = u0 * halfH, y1 = u1 * halfH;
+            // Concave profile: back face parabolic concave, front face flat or mildly concave
+            const xFront = xLens + 0.36;
+            const xBack0 = xLens + 0.14 - 0.54 * (u0 * u0);
+            const xBack1 = xLens + 0.14 - 0.54 * (u1 * u1);
+            addShadedQuad(items, proj, ctx, [
+              [xBack0, y0, pz], [xFront, y0, pz], [xFront, y1, pz], [xBack1, y1, pz],
+            ], p % 2 === 0 ? ALU_LIGHT : ALU, 'rgba(71,85,105,0.44)', 0.55, 0.18);
+          }
+        }
+
+        // 3. Rear pyramidal brass feed horn illuminating the concave face from focal point x = -1.32
+        const xFeed = -1.32;
+        addBox(items, proj, ctx, xFeed - 0.18, 0, 0, 0.24, 0.20, 0.22, BRASS_DARK, 'rgba(113,63,18,0.65)', 0.35);
+        const hW0 = 0.10, hW1 = 0.25;
+        const hPts = [
+          [xFeed - 0.06, -hW0, -hW0], [xFeed - 0.06, hW0, -hW0], [xFeed - 0.06, hW0, hW0], [xFeed - 0.06, -hW0, hW0],
+          [xFeed + 0.24, -hW1, -hW1], [xFeed + 0.24, hW1, -hW1], [xFeed + 0.24, hW1, hW1], [xFeed + 0.24, -hW1, hW1],
+        ];
+        for (const f of [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]) {
+          addShadedQuad(items, proj, ctx, f.map((i) => hPts[i]), BRASS_RAW, 'rgba(113,63,18,0.6)', 0.65, 0.25);
+        }
+        // Feed pedestal
+        addBox(items, proj, ctx, xFeed - 0.12, -0.49, 0, 0.08, 0.78, 0.08, BLACK_ANO, 'rgba(15,23,42,0.5)', 0.65);
+
+        // 4. Spherical wavefronts from horn -> accelerated inside thick outer channels -> flat plane waves!
+        const wVis = Math.max(0.65, e);
+        const ph = (elapsed * 1.1) % 1;
+        // Curved spherical wavefronts approaching concave rear face
+        for (let k = 0; k < 3; k++) {
+          const rad = 0.28 + ((k + ph) / 3) * 0.82;
+          const alpha = (0.88 * (1 - rad / 1.45) * wVis).toFixed(2);
+          for (let a = -5; a < 5; a++) {
+            const t0 = (a / 5) * 0.56, t1 = ((a + 1) / 5) * 0.56;
+            addLine(items, proj, ctx,
+              [xFeed + 0.12 + Math.cos(t0) * rad, Math.sin(t0) * rad, 0],
+              [xFeed + 0.12 + Math.cos(t1) * rad, Math.sin(t1) * rad, 0],
+              `rgba(234, 88, 12, ${alpha})`, 2.3, -0.30);
+          }
+        }
+        // Collimated flat plane wavefronts emerging from front face (+X)
+        for (let k = 0; k < 3; k++) {
+          const xw = xLens + 0.52 + ((k + ph) / 3) * 0.92;
+          const alpha = (0.90 * (1 - ((k + ph) / 3) * 0.45) * wVis).toFixed(2);
+          addLine(items, proj, ctx, [xw, -0.58, 0], [xw, 0.58, 0], `rgba(15, 118, 110, ${alpha})`, 2.6, -0.34);
+          addLine(items, proj, ctx, [xw, 0, -0.50], [xw, 0, 0.50], `rgba(2, 132, 199, ${alpha})`, 2.0, -0.34);
+        }
+        addBeamLobe(items, proj, ctx, [xLens + 0.44, 0, 0], [1, 0, 0],
+          1.12 * (0.45 + 0.55 * wVis), 0.25 * (0.45 + 0.55 * wVis),
+          `rgba(20, 184, 166, ${(0.26 * wVis).toFixed(2)})`, `rgba(14, 165, 233, ${(0.62 * wVis).toFixed(2)})`, -0.38, 5.2);
+        addArrow3D(items, proj, ctx, [xLens + 0.44, 0, 0], [xLens + 0.44 + 1.15 * wVis, 0, 0],
+          `rgba(15, 118, 110, ${(0.95 * wVis).toFixed(2)})`, 2.4, 7.0, -0.45);
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.200 — 阿尔福德水平极化全向环天线（航空 VOR Alford Loop）
+    // 4-fold symmetric re-entrant folded aluminum square loop + central PTFE hub +
+    // in-phase outer loop currents + cancelling diagonal feed currents + 360° H-pol omni!
+    // ════════════════════════════════════════════════════════════════════════
+    '200': {
+      yaw0: 0.42,
+      pitch0: -0.58,
+      yawSwing: 0.28,
+      swingRate: 0.34,
+      dist: 4.35,
+      hudColor: 'rgba(15, 118, 110, 0.94)',
+      hudText: ({ deg }) => `航空 VOR 阿尔福德环 · 外框同相环流 · 360° 纯水平极化全向 · ωt = ${deg}°`,
+      render({ ctx, proj, items, elapsed, wt, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.78, 0, 2.25, 2.25, 0.08);
+
+        const yLoop = 0.06;
+        // 1. Vertical aluminum mast & mounting base
+        addBox(items, proj, ctx, 0, -0.70, 0, 0.56, 0.09, 0.56, ALU_DARK, 'rgba(51,65,85,0.55)', 1.0);
+        addBox(items, proj, ctx, 0, -0.34, 0, 0.14, 0.68, 0.14, ALU, 'rgba(71,85,105,0.5)', 0.7);
+        // Central PTFE insulating hub & brass coaxial feed block
+        addBox(items, proj, ctx, 0, yLoop, 0, 0.28, 0.18, 0.28, [238, 242, 246], 'rgba(100,116,139,0.55)', 0.22);
+        addBox(items, proj, ctx, 0, yLoop + 0.10, 0, 0.14, 0.07, 0.14, GOLD_PATCH, 'rgba(113,63,18,0.65)', 0.12);
+
+        // 2. Four identical L/re-entrant aluminum radiator segments forming the iconic Alford square loop
+        const L = 0.84;
+        const gap = 0.075;
+        const barW = 0.12;
+        const barH = 0.09;
+        // 4 outer sides (slightly gapped at corners where they fold inward along diagonals)
+        const outerBars = [
+          { cx: 0, cz: L, sx: (L - gap) * 2, sz: barW, dir: [1, 0] },
+          { cx: L, cz: 0, sx: barW, sz: (L - gap) * 2, dir: [0, -1] },
+          { cx: 0, cz: -L, sx: (L - gap) * 2, sz: barW, dir: [-1, 0] },
+          { cx: -L, cz: 0, sx: barW, sz: (L - gap) * 2, dir: [0, 1] },
+        ];
+        for (const b of outerBars) {
+          addBox(items, proj, ctx, b.cx, yLoop, b.cz, b.sx, barH, b.sz, ALU_LIGHT, 'rgba(71,85,105,0.58)', 0.15);
+        }
+
+        // 4 pairs of closely-spaced parallel re-entrant diagonal feed arms connecting corners back to center hub
+        const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]];
+        for (const [sx, sz] of corners) {
+          const inv = 1 / Math.SQRT2;
+          const nx = -sz * inv, nz = sx * inv; // perpendicular to diagonal
+          for (const side of [-1, 1]) {
+            const off = side * 0.055;
+            const pA = [sx * 0.15 + nx * off, yLoop, sz * 0.15 + nz * off];
+            const pB = [sx * (L - 0.04) + nx * off, yLoop, sz * (L - 0.04) + nz * off];
+            const hw = 0.028;
+            addShadedQuad(items, proj, ctx, [
+              [pA[0] - nx * hw, yLoop + barH * 0.45, pA[2] - nz * hw],
+              [pA[0] + nx * hw, yLoop + barH * 0.45, pA[2] + nz * hw],
+              [pB[0] + nx * hw, yLoop + barH * 0.45, pB[2] + nz * hw],
+              [pB[0] - nx * hw, yLoop + barH * 0.45, pB[2] - nz * hw],
+            ], ALU, 'rgba(71,85,105,0.55)', 0.55, 0.14);
+          }
+        }
+
+        // 3. Live physics: In-phase outer loop currents + cancelling opposing inner diagonal currents + 360° H-pol waves!
+        if (e > 0.05) {
+          const phaseSign = Math.cos(wt) >= 0 ? 1 : -1;
+          const mag = (0.35 + 0.65 * Math.abs(Math.cos(wt))) * e;
+          // In-phase outer loop current arrows (all flowing same rotational sense -> pure H-pol omni!)
+          for (const b of outerBars) {
+            const dLen = 0.44 * mag * phaseSign;
+            addArrow3D(items, proj, ctx,
+              [b.cx - b.dir[0] * dLen, yLoop + 0.12, b.cz - b.dir[1] * dLen],
+              [b.cx + b.dir[0] * dLen, yLoop + 0.12, b.cz + b.dir[1] * dLen],
+              `rgba(234, 88, 12, ${(0.92 * e).toFixed(2)})`, 2.4, 6.5, -0.18);
+          }
+          // Opposing cancelling currents along each diagonal re-entrant pair
+          for (const [sx, sz] of corners) {
+            const inv = 1 / Math.SQRT2;
+            const nx = -sz * inv, nz = sx * inv;
+            for (const side of [-1, 1]) {
+              const off = side * 0.065;
+              const r0 = 0.28, r1 = 0.64;
+              const a = [sx * r0 + nx * off, yLoop + 0.09, sz * r0 + nz * off];
+              const b = [sx * r1 + nx * off, yLoop + 0.09, sz * r1 + nz * off];
+              const col = `rgba(100, 116, 139, ${(0.65 * e).toFixed(2)})`;
+              addArrow3D(items, proj, ctx, side > 0 ? a : b, side > 0 ? b : a, col, 1.3, 4.2, -0.06);
+            }
+          }
+          // Expanding 360° horizontal-polarization omnidirectional radiation rings
+          const ph = (elapsed * 0.85) % 1;
+          for (let ring = 0; ring < 3; ring++) {
+            const rr = 1.04 + ((ring + ph) / 3) * 0.66;
+            const al = (0.68 * (1 - ((ring + ph) / 3)) * e).toFixed(2);
+            const segs = 36;
+            for (let k = 0; k < segs; k++) {
+              const a0 = (k / segs) * Math.PI * 2, a1 = ((k + 1) / segs) * Math.PI * 2;
+              addLine(items, proj, ctx,
+                [Math.cos(a0) * rr, yLoop, Math.sin(a0) * rr],
+                [Math.cos(a1) * rr, yLoop, Math.sin(a1) * rr],
+                `rgba(20, 184, 166, ${al})`, 2.0, -0.22);
+            }
+          }
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.201 — 环面多星同步通信反射面天线 (Parabolic Torus / Simulsat Multi-Beam)
+    // Wide-screen parabolic-elevation × circular-azimuth stationary aluminum reflector +
+    // curved focal feed-arc rail holding 5 corrugated brass horns -> 5 simultaneous satellite beams!
+    // ════════════════════════════════════════════════════════════════════════
+    '201': {
+      yaw0: 0.36,
+      pitch0: -0.36,
+      yawSwing: 0.28,
+      swingRate: 0.30,
+      dist: 4.95,
+      hudColor: 'rgba(14, 116, 144, 0.94)',
+      hudText: ({ deg }) => `抛物环面多星天线 · 静止宽银幕铝镜 · 5 路同步卫星并发波束 · ωt = ${deg}°`,
+      render({ ctx, proj, items, elapsed, wt, enter }) {
+        const e = enter == null ? 1 : enter;
+        const bVis = Math.max(0.65, e);
+        drawShadow(ctx, proj, 0, -0.88, 0, 2.85, 1.75, 0.08);
+
+        // 1. Parabolic-elevation × circular-azimuth wide-screen reflector facing CAMERA (-Z)!
+        // Center of circular azimuth sweep at (0, 0, -1.42) in front of viewer; dish sits at +Z curving concave toward -Z!
+        const azSegs = 14, elSegs = 6;
+        const azMax = 0.62;
+        const elMin = -0.48, elMax = 0.62;
+        const R0 = 1.98;
+        const zC = -1.42;
+        const dishPt = (az, el) => {
+          const r = R0 - 0.34 * (el * el) + 0.10 * el;
+          return [Math.sin(az) * r, el + 0.06, zC + Math.cos(az) * r];
+        };
+
+        for (let i = 0; i < azSegs; i++) {
+          const az0 = -azMax + (2 * azMax * i) / azSegs;
+          const az1 = -azMax + (2 * azMax * (i + 1)) / azSegs;
+          for (let j = 0; j < elSegs; j++) {
+            const el0 = elMin + ((elMax - elMin) * j) / elSegs;
+            const el1 = elMin + ((elMax - elMin) * (j + 1)) / elSegs;
+            addShadedQuad(items, proj, ctx, [
+              dishPt(az0, el0), dishPt(az0, el1), dishPt(az1, el1), dishPt(az1, el0),
+            ], (i + j) % 2 === 0 ? ALU_LIGHT : ALU, 'rgba(71,85,105,0.38)', 0.55, 0.45);
+          }
+        }
+
+        // Steel pedestal & backing support frame (behind dish at +Z)
+        addBox(items, proj, ctx, 0, -0.80, 0.35, 1.60, 0.10, 0.95, ALU_DARK, 'rgba(30,41,59,0.55)', 1.15);
+        for (const sx of [-0.62, 0, 0.62]) {
+          addLine(items, proj, ctx, [sx, -0.76, 0.62], [sx * 1.12, 0.04, 0.64], 'rgba(51,65,85,0.85)', 3.2, 0.90);
+          addLine(items, proj, ctx, [sx, -0.76, -0.04], [sx * 0.90, -0.24, 0.44], 'rgba(71,85,105,0.8)', 2.4, 0.85);
+        }
+
+        // 2. Curved focal feed-arc rail clearly in FRONT of the concave dish (toward -Z camera!)
+        const Rf = 1.02;
+        const yArc = -0.34;
+        const arcPt = (az) => [Math.sin(az) * Rf, yArc, zC + Math.cos(az) * Rf];
+        for (let i = 0; i < 12; i++) {
+          const a0 = -0.50 + (1.00 * i) / 12;
+          const a1 = -0.50 + (1.00 * (i + 1)) / 12;
+          addLine(items, proj, ctx, arcPt(a0), arcPt(a1), 'rgba(30,41,59,0.95)', 4.5, -0.10);
+        }
+        for (const azLeg of [-0.46, 0.46]) {
+          const ap = arcPt(azLeg);
+          addLine(items, proj, ctx, ap, [ap[0], -0.80, ap[2] + 0.14], 'rgba(51,65,85,0.9)', 3.0, 0.10);
+        }
+
+        // 3. Five distinct corrugated brass feed horns along focal arc -> 5 simultaneous GEO satellite beams!
+        const feedAzs = [-0.42, -0.21, 0, 0.21, 0.42];
+        const beamCols = [
+          ['rgba(20, 184, 166, ', 'rgba(15, 118, 110, '],
+          ['rgba(14, 165, 233, ', 'rgba(2, 132, 199, '],
+          ['rgba(245, 158, 11, ', 'rgba(217, 119, 6, '],
+          ['rgba(14, 165, 233, ', 'rgba(2, 132, 199, '],
+          ['rgba(20, 184, 166, ', 'rgba(15, 118, 110, '],
+        ];
+        for (let f = 0; f < feedAzs.length; f++) {
+          const az = feedAzs[f];
+          const fp = arcPt(az);
+          // Corrugated brass feed horn clearly visible in foreground pointing toward the torus mirror
+          addBox(items, proj, ctx, fp[0], fp[1] + 0.06, fp[2], 0.15, 0.14, 0.22, BRASS_RAW, 'rgba(113,63,18,0.72)', -0.18);
+          const hit = dishPt(az, 0.12);
+          const pulse = 0.65 + 0.35 * Math.sin(wt + f * 1.1);
+          addLine(items, proj, ctx, [fp[0], fp[1] + 0.10, fp[2] + 0.08], hit,
+            `${beamCols[f][1]}${(0.55 * bVis).toFixed(2)})`, 1.6, -0.22, [4, 4]);
+          // Independent high-gain satellite beam reflecting forward & skyward (-Z, +Y) along azimuth az
+          const dir = [Math.sin(az) * 0.90, 0.48, -Math.cos(az) * 0.90];
+          const dNorm = Math.hypot(dir[0], dir[1], dir[2]);
+          const uDir = [dir[0] / dNorm, dir[1] / dNorm, dir[2] / dNorm];
+          const lenB = (0.94 + 0.12 * pulse) * (0.45 + 0.55 * bVis);
+          addBeamLobe(items, proj, ctx, hit, uDir, lenB, 0.12 * (0.45 + 0.55 * bVis),
+            `${beamCols[f][0]}${(0.24 * bVis).toFixed(2)})`, `${beamCols[f][1]}${(0.62 * bVis).toFixed(2)})`, -0.35, 5.6);
+          addArrow3D(items, proj, ctx, hit,
+            [hit[0] + uDir[0] * (lenB + 0.14), hit[1] + uDir[1] * (lenB + 0.14), hit[2] + uDir[2] * (lenB + 0.14)],
+            `${beamCols[f][1]}${(0.95 * bVis).toFixed(2)})`, 2.0, 5.8, -0.42);
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.202 — 古鲍单导线表面波喇叭激励器（Goubau Single-Wire G-Line Launcher）
+    // Twin facing spun-brass conical mode-converter horns on lab rail +
+    // single dielectric-coated copper wire + bound TM01 radial-axial surface-wave rings!
+    // ════════════════════════════════════════════════════════════════════════
+    '202': {
+      yaw0: 0.42,
+      pitch0: -0.34,
+      yawSwing: 0.24,
+      swingRate: 0.34,
+      dist: 4.45,
+      hudColor: 'rgba(180, 83, 9, 0.94)',
+      hudText: ({ deg }) => `古鲍单导线表面波 (G-Line) · TM01 紧束缚表面波导行 · ωt = ${deg}°`,
+      render({ ctx, proj, items, elapsed, wt, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.82, 0, 2.85, 1.15, 0.08);
+
+        const yAxis = 0.08;
+        // 1. Dark anodized laboratory optical/RF rail bench
+        addBox(items, proj, ctx, 0, -0.74, 0, 2.75, 0.10, 0.56, BLACK_ANO, 'rgba(15,23,42,0.55)', 1.0);
+        addBox(items, proj, ctx, 0, -0.68, 0, 2.65, 0.05, 0.22, ALU_DARK, 'rgba(51,65,85,0.5)', 0.85);
+
+        // Helper to draw a facing spun-brass conical Goubau mode-converter horn
+        const drawConicalHorn = (xThroat, xMouth, dir) => {
+          const r0 = 0.085, r1 = 0.42;
+          const segs = 16;
+          for (let i = 0; i < segs; i++) {
+            const a0 = (i / segs) * Math.PI * 2;
+            const a1 = ((i + 1) / segs) * Math.PI * 2;
+            addShadedQuad(items, proj, ctx, [
+              [xThroat, yAxis + Math.cos(a0) * r0, Math.sin(a0) * r0],
+              [xThroat, yAxis + Math.cos(a1) * r0, Math.sin(a1) * r0],
+              [xMouth, yAxis + Math.cos(a1) * r1, Math.sin(a1) * r1],
+              [xMouth, yAxis + Math.cos(a0) * r1, Math.sin(a0) * r1],
+            ], BRASS_RAW, 'rgba(113,63,18,0.42)', 0.5, 0.14);
+          }
+          // Rear gold coaxial connector & vertical pedestal post
+          const xBack = xThroat - dir * 0.20;
+          addCylX(items, proj, ctx, Math.min(xBack, xThroat), Math.max(xBack, xThroat), yAxis, 0, 0.082, 10, GOLD_PATCH, 'rgba(113,63,18,0.65)', 0.25, true);
+          addBox(items, proj, ctx, (xThroat + xMouth) * 0.5, -0.34, 0, 0.11, 0.68, 0.11, ALU_DARK, 'rgba(51,65,85,0.55)', 0.48);
+          addBox(items, proj, ctx, (xThroat + xMouth) * 0.5, -0.64, 0, 0.26, 0.09, 0.28, BLACK_ANO, 'rgba(15,23,42,0.55)', 0.52);
+        };
+
+        // Left launcher horn (opens +X) and right receiver horn (opens -X)
+        drawConicalHorn(-1.26, -0.76, 1);
+        drawConicalHorn(1.26, 0.76, -1);
+
+        // 2. The iconic SINGLE dielectric-coated copper wire bridging both conical horns!
+        addLine(items, proj, ctx, [-1.26, yAxis, 0], [1.26, yAxis, 0], 'rgba(203, 213, 225, 0.65)', 5.2, 0.02);
+        addLine(items, proj, ctx, [-1.26, yAxis, 0], [1.26, yAxis, 0], 'rgba(180, 83, 9, 0.96)', 2.4, -0.02);
+
+        // 3. Bound TM01 surface-wave field rings (concentric H-phi rings + radial E-rho spokes) sliding smoothly along the single wire!
+        if (e > 0.04) {
+          const nWaves = 5;
+          const ph = (elapsed * 0.85) % 1;
+          for (let w = 0; w < nWaves; w++) {
+            const u = ((w + ph) / nWaves);
+            const wx = -0.82 + u * 1.64;
+            const env = Math.sin(u * Math.PI); // smoothly enters from left horn & exits into right horn
+            const al = (0.85 * Math.pow(env, 0.45) * e).toFixed(2);
+            const rRing = 0.26;
+            const segs = 20;
+            // Concentric magnetic field H_phi ring encircling the single wire
+            for (let k = 0; k < segs; k++) {
+              const a0 = (k / segs) * Math.PI * 2, a1 = ((k + 1) / segs) * Math.PI * 2;
+              addLine(items, proj, ctx,
+                [wx, yAxis + Math.cos(a0) * rRing, Math.sin(a0) * rRing],
+                [wx, yAxis + Math.cos(a1) * rRing, Math.sin(a1) * rRing],
+                `rgba(20, 184, 166, ${al})`, 2.0, -0.18);
+            }
+            // Radial TM01 electric field spokes extending cleanly from the coated wire surface
+            for (let sp = 0; sp < 6; sp++) {
+              const ang = (sp / 6) * Math.PI * 2 + wt * 0.2;
+              const rOut = 0.34;
+              addArrow3D(items, proj, ctx,
+                [wx, yAxis + Math.cos(ang) * 0.05, Math.sin(ang) * 0.05],
+                [wx + 0.06, yAxis + Math.cos(ang) * rOut, Math.sin(ang) * rOut],
+                `rgba(14, 165, 233, ${al})`, 1.4, 4.0, -0.22);
+            }
+          }
+          // Propagation direction indicator arrow along the wire
+          addArrow3D(items, proj, ctx, [-0.36, yAxis + 0.48, 0], [0.36, yAxis + 0.48, 0],
+            `rgba(180, 83, 9, ${(0.92 * e).toFixed(2)})`, 2.2, 6.2, -0.32);
+        }
+      },
+    },
   };
 
   window.__registerAntenna3DScenes(SHOWCASE_SCENES);
