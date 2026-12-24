@@ -372,7 +372,7 @@ export const MUSEUM_CURATIONS = {
       '彻底告别机械转台迟缓扫描的海上“四面复眼”：四面固定在舰桥四周的八角形有源相控阵各司 $90^\\circ$ 扇区，每个辐射模块独立集成发射/接收芯片，能以微秒级惯性零延迟在全空域同步完成远程预警、数百批目标跟踪与防空导弹中继制导。',
     curatorialStoryTitle: '馆史轶闻 · 四面不转动的八角“神盾”，如何同时盯住上百枚导弹？',
     curatorialStory:
-      '老式驱逐舰桅杆上挂满旋转雷达，转一圈动辄几秒，遇上多方向掠海飞来的超音速导弹根本来不及反应。宙斯盾与现代神盾舰彻底抛弃机械转台，在舰桥四周嵌上四面纹丝不动的八角形有源相控阵——数千个移相器以微秒级速度切换波束，瞬间完成搜索、跟踪与防空导弹制导，像一头生有四面复眼、永不眨眼的钢铁巨兽守卫整支舰队。',
+      '老式驱逐舰桅杆上挂满旋转雷达，转一圈动辄几秒，遇上多方向掠海飞来的超音速导弹根本来不及反应。宙斯盾与现代神盾舰彻底抛弃机械转台，在舰桥四周嵌上四面纹丝不动的八角形有源相控阵——数千个氮化镓 T/R 通道排布于紧密拼接的模块化有源子阵（RMA）阵面上，以微秒级速度切换波束，瞬间完成搜索、跟踪与防空导弹制导，像一头生有四面复眼、永不眨眼的钢铁巨兽守卫整支舰队。实物与文献出处：Raytheon AN/SPY-6(V)1 AMDR（37 块 $2\\,\\mathrm{ft}\\times 2\\,\\mathrm{ft}$ RMA 舰载模块化 S 波段有源阵）/ AN/SPY-1D / 055 型 346B 舰载四面阵雷达。',
   },
   '057': {
     gainTypical: '35 – 39 dBi（超低副瓣 <-45 dB，强下视杂波抑制）',
@@ -844,47 +844,137 @@ export const MUSEUM_CURATIONS = {
   '171': {
     curatorialStoryTitle: '馆藏终章 · 贯通万物的一条积分公式',
     curatorialStory:
-      '恭喜你走到天线博物馆的哲学终章。天线的形态永远穷举不完，但走出这座展馆时，愿你心里留下的不只是 179 个名字，而是那条贯通万物的矢量位积分公式 $\\mathbf{A} = \\frac{\\mu_0}{4\\pi}\\iiint \\mathbf{J}\\cdot G\\,\\mathrm{d}V\'$——从 1887 年卡尔斯鲁厄暗室里的第一束火花、飞出太阳系的铍铜卷尺长臂，到透气金纳米网、活橡树、暗物质铜腔与 $4\\,\\mathrm{km}$ 引力波时空干涉臂，世间万物皆在宇宙的波纹里彼此应答。',
+      '恭喜你走到天线博物馆的哲学终章。天线的形态永远穷举不完，但走出这座展馆时，愿你心里留下的不只是 197 个名字，而是那条贯通万物的矢量位积分公式 $\\mathbf{A} = \\frac{\\mu_0}{4\\pi}\\iiint \\mathbf{J}\\cdot G\\,\\mathrm{d}V\'$——从 1887 年卡尔斯鲁厄暗室里的第一束火花、飞出太阳系的铍铜卷尺长臂，到透气金纳米网、活橡树、暗物质铜腔与 $4\\,\\mathrm{km}$ 引力波时空干涉臂，世间万物皆在宇宙的波纹里彼此应答。',
   },
   '172': {
-    curatorialStoryTitle: '馆史轶闻 · 成都华日“频谱宝塔”：一座天线罩里装下五个频段的测向世界',
+    curatorialStoryTitle: '馆史轶闻 · 成都华日“频谱宝塔”：四层全侧向圆阵装下全频谱测向世界',
     curatorialStory:
-      '在城市无线电管理监测车的车顶，空间寸土寸金，却要同时盯防从 $20\\,\\mathrm{MHz}$ 短波黑广播、超短波对讲机一直到 $40\\,\\mathrm{GHz}$ 毫米波微蜂窝的全部隐蔽发射源。源自四川成都华日通讯等无线电监测工程团队的多层垂直集成测向阵，巧妙地按波长从粗到细由下至上分层叠装：底层是低频有源印刷对称振子，中层是宽带维瓦尔第指数槽阵，顶层则是紧凑微波/毫米波喇叭阵，全罩进一只流线型玻璃钢筒里，让一辆监测车瞬间拥有覆盖全频谱的“千里顺风耳”。',
+      '无线电监测测向的核心在于捕捉水平面 $360^\\circ$ 来波相位差，因此每一层天线都必须严格朝向侧面径向辐射（绝不朝天）。参照成都华日通讯（Huari）ZK402 猎鹰 / TC8901 等工程多频段测向阵实物构型，全阵沿立柱按波长由长到短自下而上分层叠装：底层是大口径 8 臂支撑的垂直有源偶极子（$20\\text{–}300\\,\\mathrm{MHz}$），二层是轮辐环悬挂的 8 元垂直宽带偶极子（$0.3\\text{–}1.3\\,\\mathrm{GHz}$），顶部蓝腰线玻璃钢罩内则分层集成水平径向朝外的 Vivaldi 渐变槽阵与严格水平侧射的微型毫米波喇叭环，让单座桅杆实现全频谱高精度到达角（AoA）测向。实物与产品出处：成都华日通讯（Huari）ZK402 多层测向天线阵 / TC9901·TC8901 系列相关干涉仪测向阵。',
   },
   '173': {
-    curatorialStoryTitle: '馆史轶闻 · 《Nature Communications》白色压电介质棒里的声电磁交响',
+    curatorialStoryTitle: '馆史轶闻 · SLAC《Nature Communications》淡琥珀铌酸锂晶棒里的声电磁交响',
     curatorialStory:
-      '传统电小天线一旦缩小到毫米级，效率便雪崩般下跌。刊发于《Nature Communications》的铌酸锂（$\\mathrm{LiNbO_3}$）压电体声波天线，把一块乳白色单晶铌酸锂介质棒当作机电谐振心脏：微弱射频电流一注入电极，晶体便以声速激起强烈的机械伸缩驻波，带动内部极化束缚电荷剧烈振荡，直接向自由空间辐射电磁波，尺寸缩小百倍却依然保持可观辐射效率，为水下、便携与片上超小天线开辟了全新物理赛道。',
+      '传统电小天线一旦缩小到厘米级，效率便雪崩般下跌。美国 SLAC 国家加速器实验室发表于《Nature Communications》的铌酸锂（$\\mathrm{LiNbO_3}$）压电超长波发射机，把一根仅 $9.4\\,\\mathrm{cm}$ 长的淡琥珀色半透明单晶铌酸锂圆棒当作超高 $Q$（$>3\\times 10^5$）机电谐振心脏，由聚四氟乙烯节点环轻夹于声学驻波节面：微弱射频激励经中央环状电极注入后，晶体以声速激起强烈纵向伸缩驻波，带动内部极化束缚电荷剧烈振荡并直接辐射 $35.5\\,\\mathrm{kHz}$ 超长波。实物与文献出处：M. A. Kemp et al. (SLAC), "A high Q piezoelectric resonator as a portable VLF transmitter", Nature Communications 10, 1715 (2019)。',
   },
   '174': {
     curatorialStoryTitle: '馆史轶闻 · 用“长短双尺”解开测向里的相位整周模糊魔咒',
     curatorialStory:
-      '干涉仪测向有个经典两难：两片天线离得太近，测角精度粗糙；拉得超过半个波长（$d > \\lambda/2$），精度飙升，却会冒出一排真假难辨的“栅瓣鬼影”。非均匀长短基线微带贴片阵用一招“双尺互校”漂亮破局——先靠不到半波长的短基线锁定唯一真方向区间，再用几倍波长的长基线把方位角精修到亚度级！点开左侧交互实验室，你可以亲自开关各片微带贴片，直观看见长短基线相位差如何瞬间消除模糊、揪出真实来波方位。',
+      '干涉仪测向有个经典两难：两片天线离得太近，测角精度粗糙；拉得超过半个波长（$d > \\lambda/2$），精度飙升，却会冒出一排真假难辨的“栅瓣鬼影”。非均匀长短基线微带贴片阵用一招“双尺互校”漂亮破局——先靠不到半波长的短基线锁定唯一真方向区间，再用几倍波长的长基线把方位角精修到亚度级！点开左侧交互实验室，你可以亲自开关各片微带贴片，直观看见长短基线相位差如何瞬间消除模糊、揪出真实来波方位。实物与文献出处：最小冗余非均匀相位干涉仪微带贴片测向阵（Rogers RO4350B 基板，5 元非均匀基线 $0 / 0.48\\lambda / 1.44\\lambda / 2.88\\lambda / 4.80\\lambda$）。',
   },
   '175': {
-    curatorialStoryTitle: '馆史轶闻 · 6G 流体天线：让辐射点在半波长里“游走”寻找信号山峰',
+    curatorialStoryTitle: '馆史轶闻 · 6G 液态金属流体天线：让液滴振子在表面波微流道里“游走”寻找信号山峰',
     curatorialStory:
-      '传统手机天线焊死在主板上，偏偏多径衰落每隔半个波长就布满一个个深不见底的“信号黑洞”，人站歪几厘米网速就会断崖下跌。流体天线系统（FAS）打破了位置固化的百年思维——哪怕只在区区半个波长的小管道内让液态金属或电子切换端口敏捷“游走”，就能在微秒间避开衰落深谷、稳稳停在多径叠加的波峰上，用单根射频链榨出媲美多天线的空间分集增益！',
+      '传统手机天线焊死在主板上，偏偏多径衰落每隔半个波长就布满深不见底的“信号黑洞”，人站歪几厘米网速就会断崖下跌。流体天线系统（FAS）打破了位置固化的百年思维——UCL 与香港城市大学团队研制的毫米波表面波流体天线原型，由左侧 $2.92\\,\\mathrm{mm}$ K 接头经平面渐变表面波激励器馈电，将共晶镓铟（EGaIn）液态金属柱封入贴附于 PCB 上的精密 3D 打印微流道盒，借侧向微气/液口精密驱移液态振子位置，用单根射频链主动避开衰落深谷、稳稳停在多径波峰上！实物与文献出处：Y. Shen, K.-F. Tong, H. Wong, K.-K. Wong et al. (UCL / 香港城市大学), "Design and Implementation of mmWave Surface Wave Enabled Fluid Antennas and Experimental Results for FAMA", arXiv:2405.09663 / IEEE (2024)。',
   },
   '176': {
-    curatorialStoryTitle: '馆史轶闻 · 《Communications Engineering》：几厘米微移，重塑星地定位精度',
+    curatorialStoryTitle: '馆史轶闻 · 精密导轨上的“会走路天线”：几厘米微移重塑星地与 6G 通信',
     curatorialStory:
-      '城市峡谷里高楼遮挡了半边天空，车载或手持卫星导航常常因为可见星几何分布太差（GDOP 恶化）而飘移十几米。发表于《Communications Engineering》的可移动天线（MA）定位方案另辟蹊径：在有限终端口径内驱动阵元做厘米级三维位置重构，主动优化阵列流形与多径抑制度，硬是在有限颗卫星下大幅压缩定位误差下界，让“会走路的天线”真正走入 6G 通感定位时代。',
+      '城市峡谷里高楼遮挡了半边天空，车载或手持卫星导航常常因为可见星几何分布太差（GDOP 恶化）而飘移十几米。可移动天线（MA）硬件原型采用倒 T 形二维精密铝型材丝杠滑台——水平底座导轨与竖直升降导轨各由一台步进电机独立驱动，带动前向微带贴片阵元以 $0.01\\lambda$–$0.05\\lambda$ 步进精度在厘米级二维平面内连续重构空间坐标，主动优化阵列流形与多径抑制度，实测可带来超 $23\\text{–}40\\,\\mathrm{dB}$ 的接收信道功率跃升。实物与文献出处：Z. Dong, Z. Zhou, R. Zhang et al., "Movable Antenna for Wireless Communications: Prototyping and Experimental Results", arXiv:2408.08588 / IEEE (2024–2025)。',
   },
   '177': {
-    curatorialStoryTitle: '馆史轶闻 · 像创可贴一样贴在关节上的柔性共形射频皮肤',
+    curatorialStoryTitle: '馆史轶闻 · 像隐形创可贴一样贴在皮肤上的表皮蛇形金丝天线',
     curatorialStory:
-      '普通电路板一弯就裂、一遇汗水就失谐。共形电子皮肤天线借助可拉伸液态金属微通道与岛桥蛇形金膜结构，把柔性微带辐射体与超薄生物硅胶融为一体——哪怕贴在剧烈弯曲的手肘或随呼吸起伏的胸口，介电耦合补偿设计依然把谐振频点稳稳拉在工作带内，让连续无创生命体征监测告别繁琐导联线。',
+      '普通电路板一弯就裂、一遇汗水就失谐。美国西北大学 John A. Rogers 团队开创的表皮电子（Epidermal Electronics）技术，把微米级厚度的金属走线光刻成蜿蜒起伏的蛇形微丝（Filamentary Serpentine Mesh），连同微型无源 NFC/BLE 芯片整体封装在厚度仅约 $50\\,\\mu\\mathrm{m}$ 的透明柔性硅胶薄膜内——贴覆在弯曲手腕或皮肤仿体上可承受超过 $30\\%$ 拉伸而不断线、不跑频，彻底告别医院监护仪的繁琐导联线。实物与文献出处：J. A. Rogers 课题组 (美国西北大学), Science (2011) / Nature Electronics (2019) 表皮电子无线 NFC/BLE 贴片原型。',
   },
   '178': {
     curatorialStoryTitle: '馆史轶闻 · 从离散阵元到连续流体口径：迈向电磁信息的香农极限',
     curatorialStory:
-      '过去八十年的相控阵，都是用一颗颗间隔半波长的“像素点”拼出电磁口径。6G 前沿提出的连续口径表面（CAPA）更进一步，仿佛把低分辨率马赛克升级为无限细腻的油画布——整片连续可调电磁口径上处处可激发任意幅相电流分布，彻底释放了有限物理孔径里蕴藏的最大自由度与空间信道容量。',
+      '过去八十年的相控阵，都是用一颗颗间隔半波长的“像素点”拼出电磁口径。6G 前沿提出的连续口径表面（CAPA）更进一步，仿佛把低分辨率马赛克升级为无限细腻的油画布——整片连续可调电磁口径上处处可激发任意幅相电流分布，彻底释放了有限物理孔径里蕴藏的最大自由度与空间信道容量。实物与文献出处：Y. Liu, Z. Wang, M. Di Renzo, L. Hanzo et al., IEEE Communications Surveys & Tutorials / IEEE TWC (2024–2025) 连续口径阵列（CAPA）与全息 MIMO（HMIMO）硬件原理论证。',
   },
   '179': {
-    curatorialStoryTitle: '馆史轶闻 · 在 0.86 纳秒的空中飞行里，让电磁波自己算完矩阵乘法',
+    curatorialStoryTitle: '馆史轶闻 · 东南大学《Nature Electronics》：五层有源编码超表面以光速完成 AI 运算',
     curatorialStory:
-      '传统电子计算机总要先把无线电信号采成 0 和 1、送进硅芯片苦算，既费电又有延迟。物理口径波计算天线把整块可编程超表面与 $25\\,\\mathrm{cm}$ 自由空间变成一台“光速模拟计算机”：当电磁波从输入喇叭射出、经超表面逐单元相位编码再汇聚到探测阵的短短 $0.86\\,\\mathrm{ns}$ 里，菲涅尔衍射本身就天然完成了矩阵乘法、边缘微分、傅里叶变换甚至波域逻辑门！点击左侧交互面板，亲自给这块超表面“编程”跑一次光速波计算吧。',
+      '传统电子计算机总要先把无线电信号采成 0 和 1、送进硅芯片苦算，既费电又有延迟。东南大学崔铁军院士团队发表于《Nature Electronics》的可编程衍射深度神经网络（PAIM/D²NN）实机测试台，在铝型材模块化机架与蓝色金字塔吸波挡板间串联五层 $8\\times 8$ 圆形贴片有源放大数字编码超表面，每层均由侧挂 FPGA 主从控制板经扁平排线实时刷新复权重，右侧配平面接收贴片阵——当微波穿透五层口径的短短 $0.86\\,\\mathrm{ns}$ 里，自由空间波动衍射本身便以光速并行完成了图像识别、矩阵乘法与波域通信编解码！实物与文献出处：C. Liu, Q. Ma, T.-J. Cui et al. (东南大学), "A programmable diffractive deep neural network based on a digital-coding metasurface array", Nature Electronics 5, 113–122 (2022)。',
+  },
+  '180': {
+    curatorialStoryTitle: '馆史轶闻 · 藏进 $3.2\\,\\mathrm{mm}$ 瓷米粒里的三维“折叠天塔”',
+    curatorialStory:
+      '拆开几乎任何一台蓝牙耳机、智能灯泡或 Wi-Fi 物联网模组，板角净空区里都焊着一颗米粒大小的白色陶瓷块。工程师借低温共烧陶瓷（LTCC）工艺，在 $850\\,^\\circ\\mathrm{C}$ 下把几十层银钯三维螺旋电极与高介电陶瓷（$\\varepsilon_r \\approx 9\\text{–}38$）一体烧结，利用波长缩短效应 $\\lambda_g = \\lambda_0 / \\sqrt{\\varepsilon_r}$ 把本该长 $31\\,\\mathrm{mm}$ 的 $2.4\\,\\mathrm{GHz}$ 四分之一波长振子压缩进短短 $3.2\\,\\mathrm{mm}$ 的贴片体内，再借整块 PCB 地板充当另一半“隐形镜像臂”，成就了现代物联网百亿级出货的幕后功臣。实物与产品出处：Johanson Technology 2450AT18 / TDK ANT016008 / Yageo 3216 系列 $2.45\\,\\mathrm{GHz}$ 表面贴装 LTCC 陶瓷芯片天线评估板。',
+  },
+  '181': {
+    curatorialStoryTitle: '馆史轶闻 · ThinKom 航空平板阵：不用一颗移相器，靠平行微槽圆盘相对旋转横扫卫星天空',
+    curatorialStory:
+      '万米高空的民航客机想连上高速 Ku/Ka 波段宽带卫星，传统大抛物面锅盖太厚、风阻烧油惊人，而有源芯片相控阵又贵又烫。美国 ThinKom 工程师另辟蹊径，采用五层叠合超薄圆盘结构——顶部黑色安装环之下，两片刻满致密平行直线连续横向枝节（CTS）微槽的辐射/变倾角圆盘与下层铝制平行板馈电盘嵌于精密轴承齿圈内，无需一颗半导体移相器，只靠圆盘相对旋转即可借纯物理真时延（True-Time-Delay）将窄波束无色散、低损耗地扫遍整个天空，厚度压进区区数厘米，改写了全球航空机载 Wi-Fi 格局。实物与产品出处：ThinKom Solutions ThinAir® Ka2517 / Ku3030 机载超薄 VICTS 卫星通信平板天线官方爆炸结构。',
+  },
+  '182': {
+    curatorialStoryTitle: '馆史轶闻 · 2018 火星“洞察号”着陆直播：从公文包里弹出的深空折叠反射阵',
+    curatorialStory:
+      '2018 年 NASA“洞察号”冲入火星大气层的恐怖七分钟里，伴飞的“瓦力”与“伊娃”（MarCO-A/B）是人类首批飞向行星际的 6U 公文包大小立方星。星上塞不下传统金属抛物面锅盖，JPL 团队把三片微铰链连接的 $X$ 波段（$8.4\\,\\mathrm{GHz}$）平面微带反射阵折叠紧贴在金色多层隔热膜（MLI）星体长侧；入轨后三片板面“啪”地弹平，数百片尺寸按菲涅尔相位带渐变的铜方片承接星顶翻折平面微带馈源板射来的球面波，精准重塑为高增益平面波，在 $1.6$ 亿公里外把火星着陆遥测与首张火星照片实时传回地球！实物与文献出处：N. Chahat et al. (NASA JPL), "A Deployable High-Gain Antenna Bound for Mars", IEEE AP-M (2018) / NASA MarCO 飞行件实拍（Wikimedia Marco_Antenna / PIA22323）。',
+  },
+  '183': {
+    curatorialStoryTitle: '馆史轶闻 · 终结“振铃鬼影”的吴大峻–金氏电阻锥削法则与月球车测月雷达',
+    curatorialStory:
+      '探地雷达向地下发射纳秒级超短电磁脉冲，若直接用普通金属领结天线，电流冲到金属末端会剧烈反射来回震荡，产生漫长的“拖尾振铃”把地下文物或月壤分层回波彻底淹没。1965 年哈佛学者吴大峻（Tai Tsun Wu）与罗纳德·金（Ronold W. P. King）推导出经典无反射电阻分布 $R(z) = R_0 / (1 - |z|/h)$——越靠近末端电阻越大，让行波电流在到达边界前悄然耗散殆尽，再扣上吸波海绵金属屏蔽罩，让从考古探地雷达直到“玉兔号”月球车测月雷达都看清了深埋地下的清晰剖面。实物与文献出处：T. T. Wu & R. W. P. King, IEEE TAP (1965)；嫦娥三/四号“玉兔号”$500\\,\\mathrm{MHz}$ 测月雷达（LPR）与 GSSI / Malå 屏蔽探地领结天线。',
+  },
+  '184': {
+    curatorialStoryTitle: '馆史轶闻 · 1984 贝尔实验室飞秒一闪：撬开“太赫兹空白”的奥斯顿开关',
+    curatorialStory:
+      '电子管和晶体管在 $1\\,\\mathrm{THz}$ 以上跑不动，激光器在长波端又够不着——这片频谱曾被称为令物理学家头疼的“太赫兹空白（THz Gap）”。1984 年贝尔实验室的 David Auston 用一束飞秒激光脉冲打在低温生长砷化镓（LT-GaAs）半导体上的 $5\\,\\mu\\mathrm{m}$ 偏置金电极微缝里，瞬间激发出寿命不足半皮秒的超快光生载流子电流突刺；依照 $E_{\\mathrm{THz}}(t) \\propto \\partial J(t)/\\partial t$，微米级 H 形金偶极子立刻向自由空间甩出覆盖 $0.1\\text{–}4\\,\\mathrm{THz}$ 的单周期电磁波脉冲，一手奠定了现代太赫兹时域光谱技术。实物与产品出处：D. H. Auston et al. (Bell Labs), Appl. Phys. Lett. (1984)；德国 BATOP GmbH PCA-40-05 / Menlo Systems TERA 系列硅透镜太赫兹光电导天线。',
+  },
+  '185': {
+    curatorialStoryTitle: '馆史轶闻 · 打破“半空间盲区”：一面透明智能玻璃同时向前后 $360^\\circ$ 编织 6G 信号',
+    curatorialStory:
+      '常规可重构智能超表面（RIS）背后衬着整块金属底板，像一面单向镜子，信号只能反射给正面用户，背面整整 $180^\\circ$ 成了死角。6G 透反一体超表面（STAR-RIS）拆掉了不透明金属背板——NTT DOCOMO 与 AGC 研制的 $28\\,\\mathrm{GHz}$ 光学透明动态超表面实机原型，以双层精密铝框夹持两片蚀刻有透明亚波长周期单元的玻璃基板，通过四角白色同步齿轮与皮带微调两片玻璃的微米级相对滑动位移，即可在完全透光的同时动态切换全透射、半透半反与定向反射模式，让写字楼玻璃幕墙同时服务室内外 $360^\\circ$ 用户！实物与文献出处：Y. Liu et al., IEEE Wireless Communications (2021) / arXiv:2103.09104；NTT DOCOMO & AGC $28\\,\\mathrm{GHz}$ 光学透明动态透反超表面实机原型。',
+  },
+  '186': {
+    curatorialStoryTitle: '馆史轶闻 · 1959 年零功耗几何魔法：外直内曲两条等长微带线，把雷达波精准弹回原路',
+    curatorialStory:
+      '想让一面反光镜不管从哪个角度照过去都能原路打回手电筒，光学里有立体的角反射器，而无线电世界里却有一块扁平如明信片的纯无源电路板——范阿塔阵（Van Atta Array）。1959 年休斯飞机公司的 Lester C. Van Atta 想到一个极其优雅的拓扑点子：把对称位置上的贴片单元两两对连，且所有互连传输线的电长度严格相等（或相差整数倍导波波长 $m\\lambda_g$）。在单层平面微带实现中，为了绝对避免铜线在同一平面交叉短路，布线必须严格“外直内曲、嵌套等长”：距离最远的外侧对 $(1\\leftrightarrow 4)$ 紧贴板边走光滑的 $45^\\circ$ 切角直通 U 形外环；间距较短的内侧对 $(2\\leftrightarrow 3)$ 则嵌套在 U 形环内部，通过中央对称的蛇形微带延迟线把物理走线精准拉长到与外环完全等长（$L_{1,4}=L_{2,3}$）。斜射来的电磁波先抵达左侧贴片，经等长线流到右侧对称贴片后再辐射出去，左右波前相位梯度瞬间完美反号，无需一颗芯片、不耗毫瓦电力，就能把广角来波笔直弹回发射机！实物与文献出处：L. C. Van Atta, US Patent 2,908,002 (1959)；S. Chung & K. Chang, "A Retrodirective Microstrip Antenna Array", IEEE Trans. Antennas Propag. 46(12), 1858–1863 (1998)。',
+  },
+  '187': {
+    curatorialStoryTitle: '馆史轶闻 · Carl Baum 的皮秒电磁炮：四条对角锥形臂把超短冲击波打出抛物面',
+    curatorialStory:
+      '传统抛物面天线靠谐振腔或波导喇叭馈电，一旦注入脉宽不到一纳秒的超快高电压冲击波，窄带馈源立刻把干脆利落的脉冲拖成一长串失真振铃。1989 年美国空军实验室传奇电磁学者 Carl E. Baum 创立了脉冲辐射抛物面天线（IRA）：他拆掉窄带喇叭，用四条呈 $\\pm 45^\\circ$ 斜向张开的细长锥形平板 TEM 传输线从抛物面焦点直抵锅边，并在四条臂末端与金属锅沿之间焊上 $200\\,\\Omega$ 匹配电阻——高频脉冲瞬间被抛物面准直为尖锐的平面冲击波，低频电流则顺着末端电阻无反射泄放，一举成为高功率电磁脉冲（HPEM）与超宽带瞬态雷达的殿堂级基准天线。实物与文献出处：C. E. Baum, Sensor and Simulation Notes 321 & 327 (1989–1991)；D. K. Singh, D. C. Pande & A. Bhattacharya, PIER C Vol. 38, 153–164 (2013) 及 Montena IRAD 系列实机原型。',
+  },
+  '188': {
+    curatorialStoryTitle: '馆史轶闻 · 四根细铜丝缠成的“空心魔法球”：把电小天线推到朱兰成物理极限边缘',
+    curatorialStory:
+      '无线电工程界有一条著名的“朱兰成极限（Chu Limit）”：天线一旦缩小到远小于半波长，带宽和效率便会雪崩式暴跌，辐射电阻往往只剩不到 $1\\,\\Omega$，必须外接笨重损耗的电感匹配盒。2004 年 Steven R. Best 教授在《IEEE TAP》发表的四臂折叠球面螺旋天线（FSH）宛如一场优雅的物理魔术——四根细裸铜丝沿一个半径仅约 $0.04\\lambda$ 的空心球面均匀盘绕并在顶部铜盖焊合，其中一臂经地板中心聚四氟乙烯绝缘套管接 SMA 馈电，另三臂直接焊在铜地板上。螺旋自感抵消容抗，四臂折叠把辐射电阻抬升约 $N^2$ 倍直接命中 $50\\,\\Omega$，实测效率飙升至 $95\\%$ 以上，距离理论物理极限仅一步之遥！实物与文献出处：S. R. Best, "The Radiation Properties of Electrically Small Folded Spherical Helix Antennas", IEEE Trans. Antennas Propag. 52(4), 953–960 (2004)。',
+  },
+  '189': {
+    curatorialStoryTitle: '馆史轶闻 · 爱因斯坦式曲面几何造天线：一滴凝固在纯铝板上的“水滴测地线透镜”',
+    curatorialStory:
+      '龙伯透镜需要把材料介电常数从圆心到边缘连续渐变，可一进入 $30\\,\\mathrm{GHz}$ 以上毫米波段，塑料介质损耗就高得令人心疼。1948 年 Rinehart 借助黎曼几何想出一招绝妙替代：在两片间距极薄的弯曲纯金属平行板之间，电磁波被迫沿着弯曲空间的“测地线”绕行，几何路径拉长完全等效于折射率升高！近年瑞典皇家理工（KTH）Oscar Quevedo-Teruel 与欧洲航天局（ESA）团队更用“水滴波纹”调制折叠曲面大幅压低透镜高度，整副天线直接用整块航空铝 CNC 精铣成型，外圈环列标准 WR-28 金属波导馈口——零塑料、零介质损耗、全金属抗太空辐射，切换不同边缘波导口即可瞬时横扫毫米波多波束天空。实物与文献出处：R. F. Rinehart, J. Appl. Phys. (1948)；N. J. G. Fonseca, Q. Liao & O. Quevedo-Teruel (ESA / KTH), "Equivalent Planar Lens Ray-Tracing Model to Design Modulated Geodesic Lenses Using Non-Euclidean Transformation Optics", IEEE TAP (2020–2023)。',
+  },
+  '190': {
+    curatorialStoryTitle: '馆史轶闻 · 6G 里的“光速波域计算器”：四片叠装超表面让电磁波穿过即完成预编码',
+    curatorialStory:
+      '面向 6G 的超大规模全息 MIMO 面临一道高昂功耗墙：几百上千根天线若各配一套高速 DAC 与射频功放，芯片热耗和成本都难以承受。2023 年以来掀起研究热潮的堆叠智能超表面（SIM）另辟蹊径，在极简馈源喇叭前方沿导轨平行叠放多层可编程透射超表面——每一片深绿 PCB 上密布着数百个可调相移金超原子。当原始微波束依次穿透这几片间距仅几厘米的平行超表面时，层间自由空间衍射自动把各层相移矩阵逐级连乘，在不到 $1\\,\\mathrm{ns}$ 的自然传播瞬间以光速直接完成多用户 MIMO 预编码、干扰置零与二维到达角傅里叶谱计算！实物与文献出处：J. An, C. Xu, D. W. K. Ng, G. C. Alexandropoulos, C. Huang, C. Yuen & L. Hanzo, "Stacked Intelligent Metasurfaces for Efficient Holographic MIMO Communications in 6G", IEEE JSAC (2023)；多层可编程透射 SIM 实验测试原型（参考 arXiv:2601.16030v2）。',
+  },
+  '191': {
+    curatorialStoryTitle: '馆史轶闻 · 打破百年“横波铁律”：这只银色同轴圆锥喇叭能射出时空“飞行甜甜圈”',
+    curatorialStory:
+      '几乎所有物理课本都会强调：自由空间电磁波是纯横波，电场和磁场必须垂直于传播方向。但麦克斯韦方程组其实还允许一类极具科幻美感的时空不可分离精确解——环形“飞行甜甜圈”电磁脉冲（Toroidal "Flying Doughnut" Pulse），它的磁场绕成闭合圆环，电场呈轴对称径向涡旋并在传播轴心激发出强劲的纵向电场分量 $E_z$，整体呈现出宛如磁性斯格明子（Skyrmion）的拓扑结构！2024 年电子科技大学王任/王秉中团队携手新加坡南洋理工大学与南安普顿大学（Zheludev / Shen 团队），在《APL Photonics》上用一只 CNC 精铣的 $1.3\\text{–}10\\,\\mathrm{GHz}$ 径向极化同轴圆锥金属喇叭——内置由白色聚四氟乙烯环悬持的平滑渐变金属中心锥——首次在微波段直接发射并实测绘出了时空拓扑“甜甜圈”脉冲，为人类推开拓扑无线电通信的大门！实物与文献出处：R. Wang, Z.-Q. Hu, B.-Z. Wang, N. I. Zheludev & Y. Shen (电子科技大学 / 南洋理工大学 / 南安普顿大学), "Observation of resilient propagation and free-space skyrmions in toroidal electromagnetic pulses", APL Photonics 9, 026105 (2024) / arXiv:2311.01765。',
+  },
+  '192': {
+    curatorialStoryTitle: '馆史轶闻 · 1940 年代麻省理工“药盒天线”：把抛物面压扁成半圆铝薄片的多波束神器',
+    curatorialStory:
+      '二战时期舰船与机场雷达需要在水平面扫出刀锋般锋利的窄波束，却装不下又高又迎风的大圆锅。麻省理工学院辐射实验室（MIT Rad Lab）的工程师脑洞大开，直接把抛物面反射锅横向“切”成一片薄如圆盒的 D 形金属腔——远看宛如老式药房的金属扁药盒（Pillbox / Cheese Antenna）。两片相距不到半波长的平行铝板将电磁波牢牢锁在二维平面内，后壁精铣的抛物柱面把焦线波导口射出的柱面波瞬间准直为平面波从前口喇叭缝射出。数十年后，这一古老构型在法国雷恩大学（IETR）M. Ettorre 与 R. Sauleau 团队手中焕发新生，演变为 $28\\text{–}77\\,\\mathrm{GHz}$ 全金属与 SIW 毫米波多波束车载雷达与卫通核心部件。实物与文献出处：S. Silver, Microwave Antenna Theory and Design (MIT Rad Lab Series, 1949)；M. Ettorre, R. Sauleau & L. Le Coq, "Multi-Beam Multi-Layer Leaky-Wave SIW Pillbox Antenna for Millimeter-Wave Applications", IEEE TAP (2011)。',
+  },
+  '193': {
+    curatorialStoryTitle: '馆史轶闻 · 1940 年 John D. Kraus 的“火山烟雾”：天线大师最浪漫的一颗旋压铜水滴',
+    curatorialStory:
+      '如果让你给天线起个最富画面感的名字，俄亥俄州立大学“天线之父”John D. Kraus 在 1940 年专利里留下的“火山烟雾天线（Volcano Smoke Antenna）”定能拔得头筹。为了彻底打破细单极子窄带宽的魔咒，Kraus 亲自在车床上把一整块黄铜旋压成底部极细、向上平滑外展并浑圆收顶的立体水滴状旋转体——矗立在水平铝地板中央时，轮廓宛如火山口袅袅升腾的一朵浓烟！正是这抹极其顺滑的指数曲线，让馈电点阻抗在 $5:1$ 至 $10:1$ 的惊人带宽内稳稳停在 $50\\,\\Omega$，成就了《Antennas》经典教科书里的超宽带美学图腾。实物与文献出处：J. D. Kraus, US Patent 2,270,314 (1940)；J. D. Kraus & R. J. Marhefka, Antennas: For All Applications (3rd Ed., Ch. 11 "Volcano Smoke Antenna")。',
+  },
+  '194': {
+    curatorialStoryTitle: '馆史轶闻 · Per-Simon Kildal 的“钉床魔法”：两块铝板留着缝隙不焊接，60 GHz 照样零漏波',
+    curatorialStory:
+      '进入 $60\\,\\mathrm{GHz}$ 以上毫米波段，波长短到只有几毫米，传统分体铣削波导哪怕拼合面上留着一根头发丝粗的细缝，电磁波也会像泄气皮球般狂漏不止，必须送进昂贵的真空钎焊炉。2009 年瑞典查尔姆斯理工学院（Chalmers）的 Per-Simon Kildal 教授提出极具颠覆性的间隙波导（Gap Waveguide）：在下层铝板上绕着馈电脊通道密集铣出一片四分之一波长高的方形铝柱“钉床（Bed of Nails）”。这片钉床在工作频段内充当完美人工磁导体（AMC），只要与上层缝隙辐射铝板保持小于 $\\lambda/4$ 的空气缝隙，缝隙中便呈现绝对电磁禁带——电磁波完全无法侧漏，无需任何焊接或导电胶就能以超 $85\\%$ 效率批量制造毫米波高增益平板阵！实物与文献出处：P.-S. Kildal et al. (Chalmers), "Local Metamaterial-Based Waveguides in Gaps Between Parallel Metal Plates", IEEE AWPL (2009)；D. Zarifi, A. U. Zaman & P.-S. Kildal, "A High Gain Ridge Gap Waveguide Fed Slot Antenna Array for 60 GHz Applications", IEEE TAP (2015)。',
+  },
+  '195': {
+    curatorialStoryTitle: '馆史轶闻 · 拆掉百年永磁铁氧体：用三路旋转变容时钟打破洛伦兹互易铁律',
+    curatorialStory:
+      '自 19 世纪洛伦兹确立互易定理以来，天线工程师一直被一条铁律框死：只要不用笨重且难集成的永磁铁氧体，天线在任何方向的发射灵敏度必然严格等于接收灵敏度。2014 至 2018 年，Andrea Alù 教授团队（UT Austin / CUNY）用一块薄薄的无磁电路板改写了教科书：他们在三重对称金环谐振贴片上接入三组变容二极管，并施以相位依次滞后 $0^\\circ / 120^\\circ / 240^\\circ$ 的低频旋转调制时钟。这种“时空调制”在环内凭空等效出合成角动量偏置，一举打破时间反演对称性——无需一颗磁铁，就能让发射信号单向奔向空间，同时把同频强自干扰死死拦在接收机门外！实物与文献出处：N. A. Estep, D. L. Sounas, J. Soric & A. Alù, Nature Physics 10, 923 (2014)；A. Kord, D. L. Sounas & A. Alù, "Magnet-Less Circulators Based on Spatiotemporal Modulation", IEEE TMTT / Nature Electronics (2018)。',
+  },
+  '196': {
+    curatorialStoryTitle: '馆史轶闻 · 像儿童立体书一样“啪”地弹起：把平面光刻变成可拉伸三维金穹顶天线',
+    curatorialStory:
+      '半导体光刻机能把平面电路刻到纳米级，却对悬空的三维微米立体天线束手无策。美国西北大学 John A. Rogers 与黄永刚院士团队在《Science》提出“力学屈曲组装（Compressive Buckling）”的跨界奇想：先把二维平面光刻好的超薄金/聚酰亚胺微带按设计好的锚点粘在预先拉紧的透明硅胶（PDMS）上，松手瞬间硅胶弹性回缩，面内压应力魔法般将二维金带屈曲弹起，瞬间立成一座晶莹剔透的三维螺旋金穹顶天线！更妙的是，轻轻一拉一松透明夹具，三维穹顶高度与间距便随之连续可逆伸缩，零开关损耗完成宽范围频率重构。实物与文献出处：S. Xu, Z. Yan, K.-I. Jang, Y. Huang & J. A. Rogers et al. (Northwestern Univ.), "Assembly of micro/nanomaterials into complex, three-dimensional architectures by compressive buckling", Science 347, 154–159 (2015)；F. Liu et al., Advanced Materials / National Science Review (2019–2022) 三维屈曲可重构天线原型。',
+  },
+  '197': {
+    curatorialStoryTitle: '馆史轶闻 · 诺奖拓扑物理走入微波暗室：冲过两个 120° 刀锋急弯竟然“零反射”',
+    curatorialStory:
+      '任何射频工程师都知道，微波波导绝不能随便折出锐利急弯，否则剧烈的背向反射会让信号全弹回源端。但把 2016 年诺贝尔物理学奖的拓扑物态思想搬上 CNC 铝板后，奇迹发生了：研究人员把平板上半区铣成朝上的等边三角铝柱阵，下半区铣成上下倒置的三角铝柱阵，在两片贝里曲率符号相反的“谷霍尔光子晶体（VPC）”之间拼出一条带两个 $120^\\circ$ 刀锋急弯的 Z 形边界通道。受能谷—动量锁定保护，从左端 SMA 注入的电磁波如同坐上单向磁悬浮轨道，连续拐过两个锐角急弯、甚至遇上局部柱体缺损都不会发生背向散射，径直冲到右端渐变喇叭口干脆利落地辐射出去！实物与文献出处：Y. Yang, Y. Yamagami, X. Yu, P. Pitchappa, J. Webber, B. Zhang, M. Fujita, T. Nagatsuma & R. Singh (新加坡南洋理工大学 / 大阪大学), "Terahertz topological photonics for on-chip communication", Nature Photonics 14, 446–451 (2020) 及微波全金属谷霍尔边界态端射天线实机原型。',
   },
 };
 

@@ -120,9 +120,9 @@ test('applyMuseumCuration blocks audit overrides from polluting clean curatorial
   assert.ok(merged.curatorialStoryTitle.includes('1946'));
 });
 
-test('full 179-exhibit audit: zero audit curatorialNotes, zero dry gain/beam, zero empty platforms, zero unbalanced $', () => {
+test('full 197-exhibit audit: zero audit curatorialNotes, zero dry gain/beam, zero empty platforms, zero unbalanced $', () => {
   const records = loadAll179Exhibits();
-  assert.equal(records.length, 179, 'Expected all 179 exhibits');
+  assert.equal(records.length, 197, 'Expected all 197 exhibits');
 
   const auditNotes = records.filter((r) => isAuditNote(r.final.curatorialNote));
   assert.deepEqual(
@@ -169,7 +169,7 @@ test('full 179-exhibit audit: zero audit curatorialNotes, zero dry gain/beam, ze
   }
 });
 
-test('subject alignment for previously mismatched exhibits (103, 109, 147, 155, 160, 161, 169)', () => {
+test('subject alignment for previously mismatched exhibits and new exhibits 180-185', () => {
   const byId = Object.fromEntries(loadAll179Exhibits().map((r) => [r.id, r.final]));
 
   assert.ok(byId['103'].curatorialStory.includes('AlN') || byId['103'].curatorialStory.includes('声波'));
@@ -180,6 +180,27 @@ test('subject alignment for previously mismatched exhibits (103, 109, 147, 155, 
   assert.ok(byId['161'].curatorialStory.includes('HAARP') && byId['161'].curatorialStory.includes('极光'));
   assert.ok(byId['169'].curatorialStory.includes('金纳米') && byId['169'].curatorialNote.includes('金纳米网'));
   assert.ok(!byId['010'].curatorialNote.includes('不能推出'));
+  // New exhibits 180-185
+  assert.ok(byId['180'].curatorialStory.includes('LTCC') && byId['180'].nameZh.includes('陶瓷'));
+  assert.ok(byId['181'].curatorialStory.includes('ThinKom') && byId['181'].nameZh.includes('VICTS'));
+  assert.ok(byId['182'].curatorialStory.includes('MarCO') && byId['182'].nameZh.includes('火星'));
+  assert.ok(byId['183'].curatorialStory.includes('吴大峻') && byId['183'].nameZh.includes('探地雷达'));
+  assert.ok(byId['184'].curatorialStory.includes('Auston') && byId['184'].nameZh.includes('光电导'));
+  assert.ok(byId['185'].curatorialStory.includes('STAR-RIS') && byId['185'].nameZh.includes('透反一体'));
+  // New exhibits 186-191
+  assert.ok(byId['186'].curatorialStory.includes('Van Atta') && byId['186'].nameZh.includes('范阿塔'));
+  assert.ok(byId['187'].curatorialStory.includes('Carl E. Baum') && byId['187'].nameZh.includes('IRA'));
+  assert.ok(byId['188'].curatorialStory.includes('Steven R. Best') && byId['188'].nameZh.includes('球面折叠'));
+  assert.ok(byId['189'].curatorialStory.includes('Quevedo-Teruel') && byId['189'].nameZh.includes('测地线透镜'));
+  assert.ok(byId['190'].curatorialStory.includes('SIM') && byId['190'].nameZh.includes('堆叠智能超表面'));
+  assert.ok(byId['191'].curatorialStory.includes('APL Photonics') && byId['191'].nameZh.includes('甜甜圈'));
+  // New exhibits 192-197
+  assert.ok(byId['192'].curatorialStory.includes('Pillbox') && byId['192'].nameZh.includes('药盒'));
+  assert.ok(byId['193'].curatorialStory.includes('John D. Kraus') && byId['193'].nameZh.includes('火山烟雾'));
+  assert.ok(byId['194'].curatorialStory.includes('Kildal') && byId['194'].nameZh.includes('间隙波导'));
+  assert.ok(byId['195'].curatorialStory.includes('Alù') && byId['195'].nameZh.includes('非互易'));
+  assert.ok(byId['196'].curatorialStory.includes('Rogers') && byId['196'].nameZh.includes('力学屈曲'));
+  assert.ok(byId['197'].curatorialStory.includes('Nature Photonics') && byId['197'].nameZh.includes('谷霍尔'));
 });
 
 test('bundle wraps __MuseumArchiveSection and default observation block in KaTeX ew wrapper', () => {

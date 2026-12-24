@@ -1560,16 +1560,16 @@
       },
     },
 
-    // NO.068 微带准八木平面端射天线 — cream Rogers PCB oriented upper-left (gold SMA + copper ground pad) -> bottom-right (driven dipole + 2 copper director strips)!
+    // NO.068 双引向条印刷准八木天线 — matches Figure 8 fabricated square Rogers PCB: notched copper ground reflector + inverted-L CPS driven dipole + 2 centered stepped rectangular directors + underside radial-stub microstrip feed!
     '068': {
-      yaw0: -0.64, pitch0: -0.56, dist: 4.15, yawSwing: 0.34, swingRate: 0.55, metalRgb: ROSE_COPPER,
+      yaw0: -0.58, pitch0: -0.52, dist: 4.10, yawSwing: 0.34, swingRate: 0.55, metalRgb: ROSE_COPPER,
       render({ ctx, proj, items, elapsed, wt, enter, W }) {
-        drawShadow(ctx, proj, W, -0.58, 0.34);
-        // In-plane forward end-fire wave arcs shooting off the director edge (+X, bottom-right!)
+        drawShadow(ctx, proj, W, -0.56, 0.32);
+        // In-plane forward end-fire wave arcs shooting off the director edge (+X)
         for (let wi = 0; wi < 2; wi++) {
           const wp = (elapsed * 0.66 + wi * 0.5) % 1;
-          const xc = 1.16 + wp * 0.58;
-          const r = 0.22 + wp * 0.44;
+          const xc = 1.04 + wp * 0.56;
+          const r = 0.22 + wp * 0.42;
           const alpha = Math.sin(wp * Math.PI) * 0.28;
           drawArcWave(ctx, proj, (t) => {
             const a = -0.85 + t * 1.7;
@@ -1577,41 +1577,63 @@
           }, 16, `rgba(15,118,110,${alpha.toFixed(3)})`, 1.45, [4, 4]);
         }
 
-        // Pale cream Rogers/PTFE high-frequency dielectric substrate (-X upper-left to +X bottom-right!)
-        addSlab(items, proj, ctx, -1.08, 1.08, -0.06, 0.02, -0.78, 0.78, 'rgba(244,238,220,0.98)', 'rgba(218,210,188,0.96)', '#b8ae96', 2.4);
-        // Top-left gold SMA end-launch connector (-X)
-        addLine(items, proj, ctx, [-1.08, 0.01, 0], [-1.32, 0.01, 0], 0.068, GOLD, 0.2);
+        // Square (1:1) woven beige Rogers/PTFE high-frequency dielectric substrate
+        addSlab(items, proj, ctx, -0.96, 0.96, -0.055, 0.02, -0.96, 0.96, 'rgba(220,214,192,0.98)', 'rgba(188,181,158,0.96)', '#9e967c', 2.4);
 
-        // Truncated warm-copper ground reflector pad on upper-left rear third (-X)
-        addQuad(items, proj, ctx, [[-1.02, 0.026, -0.72], [-0.46, 0.026, -0.72], [-0.46, 0.026, 0.72], [-1.02, 0.026, 0.72]], 'rgba(216,144,100,0.96)', '#9a5428', 0.7, 0.2);
+        // 1. Rear solid copper ground/reflector plane (-0.94 to -0.34) with centered rectangular slot/notch (x: -0.66 to -0.34, z: ±0.11)
+        const gFill = 'rgba(202,126,84,0.97)';
+        const gStroke = '#8a4620';
+        // Back continuous strip behind the slot
+        addQuad(items, proj, ctx, [[-0.94, 0.025, -0.94], [-0.66, 0.025, -0.94], [-0.66, 0.025, 0.94], [-0.94, 0.025, 0.94]], gFill, gStroke, 0.6, 0.2);
+        // Left & right reflector wings flanking the centered rectangular slot notch
+        addQuad(items, proj, ctx, [[-0.66, 0.025, -0.94], [-0.34, 0.025, -0.94], [-0.34, 0.025, -0.11], [-0.66, 0.025, -0.11]], gFill, gStroke, 0.6, 0.2);
+        addQuad(items, proj, ctx, [[-0.66, 0.025, 0.11], [-0.34, 0.025, 0.11], [-0.34, 0.025, 0.94], [-0.66, 0.025, 0.94]], gFill, gStroke, 0.6, 0.2);
 
-        // Microstrip feed + λ/4 delay balun loop along X
+        // 2. Offset inverted gold edge-launch SMA connector at rear ground edge (z = -0.18, aligned with underside microstrip feed; only outer ground tabs on top ground plane!)
+        const zSma = -0.18;
+        addLine(items, proj, ctx, [-0.98, -0.01, zSma], [-1.26, -0.01, zSma], 0.072, GOLD, 0.25);
+        addSlab(items, proj, ctx, -1.03, -0.94, -0.08, 0.07, zSma - 0.10, zSma + 0.10, 'rgba(232,192,76,0.98)', 'rgba(196,150,42,0.96)', '#8f6514', 0.15);
+        // Two outer gold ground legs soldered onto top copper ground plane (clear gap between them, no top signal pin!)
+        addLine(items, proj, ctx, [-0.95, 0.036, zSma - 0.085], [-0.80, 0.036, zSma - 0.085], 0.026, GOLD, -0.4);
+        addLine(items, proj, ctx, [-0.95, 0.036, zSma + 0.085], [-0.80, 0.036, zSma + 0.085], 0.026, GOLD, -0.4);
+
+        // 2b. Underside microstrip-to-slotline balun + fan-shaped radial stub (hidden beneath board, fed from SMA bottom center pin)
         const fRgb = heatColor(0.76 + 0.24 * Math.abs(Math.cos(wt)));
-        addLine(items, proj, ctx, [-1.04, 0.036, 0], [-0.40, 0.036, 0], 0.026, fRgb, -1.0);
-        addLine(items, proj, ctx, [-0.40, 0.036, -0.16], [-0.40, 0.036, 0.16], 0.022, fRgb, -1.0);
-        addLine(items, proj, ctx, [-0.40, 0.036, -0.16], [0.06, 0.036, -0.16], 0.022, fRgb, -1.0);
-        addLine(items, proj, ctx, [-0.40, 0.036, 0.16], [0.06, 0.036, 0.16], 0.022, fRgb, -1.0);
+        addLine(items, proj, ctx, [-0.95, -0.062, zSma], [-0.46, -0.062, zSma], 0.055, fRgb, 1.8);
+        addLine(items, proj, ctx, [-0.46, -0.062, zSma], [-0.46, -0.062, 0.14], 0.036, fRgb, 1.8);
+        addQuad(items, proj, ctx, [[-0.46, -0.062, 0.10], [-0.30, -0.062, 0.22], [-0.44, -0.062, 0.30], [-0.52, -0.062, 0.16]], 'rgba(196,118,74,0.88)', '#7c3f1c', 0.5, 1.9);
 
-        // Printed driven dipole (x = 0.06, spanning ±Z)
+        // 3. Symmetrical inverted-L CPS feed legs rising from ground-slot lips + full-width horizontal driven dipole arms (x = 0.02)
         const dInst = Math.cos(wt * 1.3);
-        for (let i = 0; i < 12; i++) {
-          const z0 = -0.62 + (1.24 * i) / 12, z1 = -0.62 + (1.24 * (i + 1)) / 12;
-          const mag = Math.cos(Math.PI * 0.46 * ((z0 + z1) * 0.5 / 0.62));
-          addLine(items, proj, ctx, [0.06, 0.038, z0], [0.06, 0.038, z1], 0.034, heatColor(Math.abs(mag) * (0.58 + 0.42 * Math.abs(dInst))), -1.2);
+        const legRgb = heatColor(0.68 + 0.30 * Math.abs(dInst));
+        // Two parallel CPS vertical feed legs flanking the central slot gap (z = ±0.14)
+        addLine(items, proj, ctx, [-0.34, 0.032, -0.14], [0.02, 0.032, -0.14], 0.044, legRgb, -1.0);
+        addLine(items, proj, ctx, [-0.34, 0.032, 0.14], [0.02, 0.032, 0.14], 0.044, legRgb, -1.0);
+        // Symmetrical left & right horizontal driven dipole arms reaching nearly to board edges (±0.92)
+        for (const sgn of [-1, 1]) {
+          for (let i = 0; i < 6; i++) {
+            const z0 = sgn * (0.14 + (0.78 * i) / 6);
+            const z1 = sgn * (0.14 + (0.78 * (i + 1)) / 6);
+            const mag = Math.cos(Math.PI * 0.45 * ((Math.abs(z0) + Math.abs(z1)) * 0.5 / 0.92));
+            addLine(items, proj, ctx, [0.02, 0.034, z0], [0.02, 0.034, z1], 0.044,
+              heatColor(Math.abs(mag) * (0.58 + 0.42 * Math.abs(dInst))), -1.2);
+          }
         }
-        // TWO parallel printed director strips at bottom-right (+X) (exact cover!)
-        for (const [xDir, halfW, phLag] of [[0.50, 0.50, 1.2], [0.84, 0.42, 2.3]]) {
+
+        // 4. TWO centered shorter stepped rectangular copper director strips ahead of the driven dipole (+X)
+        for (const [xDir, halfW, thick, phLag] of [[0.38, 0.31, 0.062, 1.2], [0.68, 0.23, 0.048, 2.3]]) {
           const dirInst = Math.cos(wt * 1.3 - phLag);
-          for (let i = 0; i < 10; i++) {
-            const z0 = -halfW + (2 * halfW * i) / 10, z1 = -halfW + (2 * halfW * (i + 1)) / 10;
+          for (let i = 0; i < 8; i++) {
+            const z0 = -halfW + (2 * halfW * i) / 8, z1 = -halfW + (2 * halfW * (i + 1)) / 8;
             const mag = Math.cos(Math.PI * 0.46 * ((z0 + z1) * 0.5 / halfW));
-            addLine(items, proj, ctx, [xDir, 0.038, z0], [xDir, 0.038, z1], 0.032, heatColor(Math.abs(mag) * 0.88 * (0.58 + 0.42 * Math.abs(dirInst))), -1.2);
+            addLine(items, proj, ctx, [xDir, 0.034, z0], [xDir, 0.034, z1], thick,
+              heatColor(Math.abs(mag) * 0.88 * (0.58 + 0.42 * Math.abs(dirInst))), -1.2);
           }
           const mD = proj(xDir, 0.09, 0);
-          items.push({ z: mD.z - 2.0, draw: () => drawArrow(ctx, proj(xDir, 0.09, -0.14), proj(xDir, 0.09, 0.14), dirInst >= 0 ? 1 : -1, 0.38 + 0.54 * Math.abs(dirInst), 0.72) });
+          items.push({ z: mD.z - 2.0, draw: () => drawArrow(ctx, proj(xDir, 0.09, -0.12), proj(xDir, 0.09, 0.12), dirInst >= 0 ? 1 : -1, 0.38 + 0.54 * Math.abs(dirInst), 0.72) });
         }
-        const m1 = proj(0.06, 0.09, 0);
-        items.push({ z: m1.z - 2.0, draw: () => drawArrow(ctx, proj(0.06, 0.09, -0.20), proj(0.06, 0.09, 0.20), dInst >= 0 ? 1 : -1, 0.44 + 0.56 * Math.abs(dInst), 0.78) });
+        const m1 = proj(0.02, 0.09, 0);
+        items.push({ z: m1.z - 2.0, draw: () => drawArrow(ctx, proj(0.02, 0.09, -0.22), proj(0.02, 0.09, 0.22), dInst >= 0 ? 1 : -1, 0.44 + 0.56 * Math.abs(dInst), 0.78) });
       },
     },
 
