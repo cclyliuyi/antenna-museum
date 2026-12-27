@@ -537,6 +537,182 @@ export function renderPlatformWireframeSvg(platform, activeHotspotId = null) {
       <!-- Right wrist cuff airlock NFC & tool RFID coil -->
       <rect x="1068" y="636" width="96" height="102" rx="12" fill="rgba(251,191,36,0.18)" stroke="rgba(251,191,36,0.92)" stroke-width="2.2"/>
     `;
+  } else if (kind === 'airport_ils') {
+    blueprint = `
+      <!-- Runway threshold ILS Localizer LPDA row -->
+      <polygon points="36,554 556,642 544,704 28,618" fill="rgba(251,191,36,0.18)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <path d="M294 616 L760 444 M294 616 L662 426" stroke="rgba(45,212,191,0.85)" stroke-width="2.2" stroke-dasharray="8 5"/>
+      <!-- ILS Glide-Slope lattice tower stacked antennas -->
+      <rect x="594" y="196" width="76" height="156" rx="10" fill="rgba(45,212,191,0.18)" stroke="rgba(45,212,191,0.95)" stroke-width="2.4"/>
+      <path d="M632 276 L280 184 M632 276 L260 250" stroke="rgba(251,191,36,0.8)" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- DVOR circular counterpoise ring with 48 Alford loops -->
+      <ellipse cx="1182" cy="596" rx="258" ry="86" fill="rgba(45,212,191,0.16)" stroke="rgba(45,212,191,0.96)" stroke-width="2.8" stroke-dasharray="10 5"/>
+      <!-- ATC tower ASR open-mesh dish & SSR top bar -->
+      <ellipse cx="1338" cy="196" rx="134" ry="72" fill="rgba(251,191,36,0.18)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <rect x="1234" y="76" width="256" height="44" rx="8" fill="rgba(45,212,191,0.22)" stroke="rgba(45,212,191,0.96)" stroke-width="2.4"/>
+    `;
+  } else if (kind === 'highway_gantry') {
+    blueprint = `
+      <!-- Overhead gantry 5.8 GHz ETC phased-array reader panels -->
+      <polygon points="434,186 558,208 576,312 454,292" fill="rgba(251,191,36,0.18)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <polygon points="658,214 786,236 804,344 678,322" fill="rgba(251,191,36,0.18)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <path d="M732 332 L630 578 M732 332 L818 594" stroke="rgba(45,212,191,0.82)" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- 24/77 GHz traffic speed enforcement radars -->
+      <rect x="854" y="246" width="212" height="84" rx="10" fill="rgba(45,212,191,0.18)" stroke="rgba(45,212,191,0.94)" stroke-width="2.4"/>
+      <!-- Right pole C-V2X RSU & pole-top 5G/GNSS -->
+      <rect x="1142" y="348" width="118" height="162" rx="12" fill="rgba(251,191,36,0.18)" stroke="rgba(251,191,36,0.94)" stroke-width="2.4"/>
+      <rect x="1192" y="42" width="144" height="156" rx="12" fill="rgba(45,212,191,0.18)" stroke="rgba(45,212,191,0.95)" stroke-width="2.4"/>
+      <!-- Embedded road asphalt inductive loop coil -->
+      <polygon points="814,756 916,704 1066,728 966,784" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.98)" stroke-width="3"/>
+    `;
+  } else if (kind === 'retail_rfid') {
+    blueprint = `
+      <!-- Left twin EAS anti-theft security gate pedestals & figure-8 coils -->
+      <rect x="150" y="108" width="166" height="588" rx="12" fill="rgba(251,191,36,0.1)" stroke="rgba(251,191,36,0.92)" stroke-width="2.4"/>
+      <rect x="424" y="114" width="164" height="612" rx="12" fill="rgba(251,191,36,0.1)" stroke="rgba(251,191,36,0.92)" stroke-width="2.4"/>
+      <path d="M316 360 H424 M316 490 H424" stroke="rgba(45,212,191,0.85)" stroke-width="2.2" stroke-dasharray="7 4"/>
+      <!-- Center self-checkout UHF RFID well & POS NFC coil -->
+      <rect x="658" y="464" width="160" height="132" rx="10" fill="rgba(45,212,191,0.2)" stroke="rgba(45,212,191,0.95)" stroke-width="2.4"/>
+      <rect x="832" y="330" width="76" height="92" rx="10" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.95)" stroke-width="2.2"/>
+      <!-- Right parcel conveyor UHF portal archway & handheld gun -->
+      <rect x="1064" y="118" width="388" height="72" rx="10" fill="rgba(45,212,191,0.2)" stroke="rgba(45,212,191,0.96)" stroke-width="2.6"/>
+      <path d="M1258 190 L1146 472 M1258 190 L1258 492 M1258 190 L1370 472" stroke="rgba(251,191,36,0.8)" stroke-width="2" stroke-dasharray="6 4"/>
+      <rect x="1316" y="452" width="182" height="176" rx="12" fill="rgba(251,191,36,0.16)" stroke="rgba(251,191,36,0.92)" stroke-width="2.2"/>
+    `;
+  } else if (kind === 'shared_ebike') {
+    blueprint = `
+      <!-- Shared bike horseshoe rear smart lock (4G/NB-IoT + dual-band BeiDou) -->
+      <rect x="548" y="408" width="96" height="98" rx="12" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <path d="M596 408 L552 248 M596 408 L642 248" stroke="rgba(45,212,191,0.84)" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- Front basket solar strip & BLE unlock stem -->
+      <rect x="164" y="314" width="206" height="106" rx="10" fill="rgba(45,212,191,0.16)" stroke="rgba(45,212,191,0.94)" stroke-width="2.4"/>
+      <!-- Smart e-scooter dashboard NFC coil -->
+      <rect x="996" y="196" width="104" height="78" rx="12" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.95)" stroke-width="2.4"/>
+      <!-- Front plastic apron hidden 433 MHz / 4G T-Box -->
+      <polygon points="944,296 1068,312 1032,506 894,486" fill="rgba(45,212,191,0.16)" stroke="rgba(45,212,191,0.94)" stroke-width="2.4" stroke-dasharray="8 4"/>
+      <!-- Under-seat BMS & BLE keyless proximity zone -->
+      <rect x="1196" y="378" width="256" height="122" rx="14" fill="rgba(251,191,36,0.16)" stroke="rgba(251,191,36,0.92)" stroke-width="2.2" stroke-dasharray="7 4"/>
+    `;
+  } else if (kind === 'weather_radar') {
+    blueprint = `
+      <!-- Cutaway geodesic dome & 8.5 m S-band dual-pol Doppler dish -->
+      <circle cx="526" cy="252" r="214" fill="rgba(251,191,36,0.12)" stroke="rgba(251,191,36,0.96)" stroke-width="2.8" stroke-dasharray="10 5"/>
+      <path d="M518 242 L226 42 M518 242 L292 22" stroke="rgba(45,212,191,0.86)" stroke-width="2.2" stroke-dasharray="7 4"/>
+      <!-- Ground fenced UHF wind-profiler upward phased-array grid -->
+      <polygon points="738,674 962,592 1326,640 1172,786" fill="rgba(45,212,191,0.18)" stroke="rgba(45,212,191,0.96)" stroke-width="2.6"/>
+      <path d="M1030 670 L1030 430 M1030 670 L936 456 M1030 670 L1124 456" stroke="rgba(251,191,36,0.84)" stroke-width="2.2" stroke-dasharray="7 4"/>
+      <!-- Right mast crossed-loop lightning detector & radiometer box -->
+      <ellipse cx="1156" cy="346" rx="84" ry="26" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.96)" stroke-width="2.4"/>
+      <rect x="1146" y="416" width="84" height="72" rx="8" fill="rgba(45,212,191,0.2)" stroke="rgba(45,212,191,0.94)" stroke-width="2.2"/>
+    `;
+  } else if (kind === 'med_security') {
+    blueprint = `
+      <!-- Left cylindrical mmWave airport security scanner rotating linear array -->
+      <rect x="336" y="252" width="92" height="378" rx="18" fill="rgba(251,191,36,0.18)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <path d="M368 440 L214 348 M368 440 L214 440 M368 440 L214 532" stroke="rgba(45,212,191,0.84)" stroke-width="2.2" stroke-dasharray="6 4"/>
+      <!-- Center MRI superconducting bore cutaway birdcage RF volume coil -->
+      <path d="M768 446 A224 224 0 1 1 1178 446" fill="none" stroke="rgba(251,191,36,0.96)" stroke-width="6" stroke-dasharray="14 6"/>
+      <!-- MRI patient table head-coil phased array -->
+      <rect x="928" y="432" width="134" height="106" rx="14" fill="rgba(45,212,191,0.2)" stroke="rgba(45,212,191,0.96)" stroke-width="2.4"/>
+      <!-- Right enlarged wireless capsule endoscope internal golden helix & micro-coil -->
+      <ellipse cx="1412" cy="492" rx="84" ry="136" transform="rotate(14 1412 492)" fill="rgba(251,191,36,0.14)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <path d="M1382 546 L1246 618 M1458 474 L1568 424" stroke="rgba(45,212,191,0.85)" stroke-width="2" stroke-dasharray="6 4"/>
+    `;
+  } else if (kind === 'robot_mower') {
+    blueprint = `
+      <!-- Left robot vacuum top Wi-Fi patch & front 60 GHz bumper radar -->
+      <ellipse cx="468" cy="634" rx="224" ry="74" fill="rgba(251,191,36,0.14)" stroke="rgba(251,191,36,0.95)" stroke-width="2.4"/>
+      <path d="M358 686 Q518 712 676 668" fill="none" stroke="rgba(45,212,191,0.96)" stroke-width="4" stroke-dasharray="10 4"/>
+      <path d="M544 698 L612 764 M544 698 L544 776 M544 698 L476 764" stroke="rgba(45,212,191,0.82)" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- Right robotic lawn mower top white cylindrical RTK dome -->
+      <rect x="1008" y="438" width="124" height="96" rx="16" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <path d="M1070 434 L1006 286 M1070 434 L1070 264 M1070 434 L1134 286" stroke="rgba(45,212,191,0.85)" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- Center tripod RTK base station LoRa stick -->
+      <rect x="844" y="114" width="68" height="178" rx="12" fill="rgba(45,212,191,0.16)" stroke="rgba(45,212,191,0.95)" stroke-width="2.4"/>
+      <path d="M878 214 L1046 446" stroke="rgba(251,191,36,0.85)" stroke-width="2.2" stroke-dasharray="8 4"/>
+      <!-- Far right UWB boundary garden beacon stake -->
+      <rect x="1434" y="556" width="76" height="184" rx="10" fill="rgba(251,191,36,0.18)" stroke="rgba(251,191,36,0.94)" stroke-width="2.4"/>
+    `;
+  } else if (kind === 'micro_trackers') {
+    blueprint = `
+      <!-- Left AirTag coin tracker cutaway BLE ring, UWB microstrip & NFC coil -->
+      <circle cx="318" cy="452" r="172" fill="rgba(251,191,36,0.12)" stroke="rgba(251,191,36,0.95)" stroke-width="2.8" stroke-dasharray="10 5"/>
+      <circle cx="318" cy="452" r="118" fill="none" stroke="rgba(45,212,191,0.94)" stroke-width="2.4"/>
+      <!-- Center wireless lapel mic anti-body LTCC ceramic antenna -->
+      <rect x="620" y="276" width="166" height="354" rx="22" fill="rgba(45,212,191,0.14)" stroke="rgba(45,212,191,0.95)" stroke-width="2.4"/>
+      <path d="M704 388 L792 318 M704 388 L814 388 M704 388 L792 458" stroke="rgba(251,191,36,0.85)" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- Right e-ink electronic shelf label corner gold PCB meander trace -->
+      <rect x="1296" y="294" width="152" height="156" rx="12" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <rect x="1080" y="284" width="382" height="352" rx="16" fill="none" stroke="rgba(45,212,191,0.72)" stroke-width="2" stroke-dasharray="7 5"/>
+    `;
+  } else if (kind === 'utility_meters') {
+    blueprint = `
+      <!-- Left smart electric meter 470 MHz module & top magnetic 4G concentrator whip -->
+      <rect x="336" y="366" width="118" height="106" rx="10" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.96)" stroke-width="2.4"/>
+      <rect x="378" y="114" width="60" height="152" rx="12" fill="rgba(45,212,191,0.18)" stroke="rgba(45,212,191,0.95)" stroke-width="2.4"/>
+      <!-- Center manhole cutaway NB-IoT waterproof vertical water-meter antenna -->
+      <rect x="692" y="296" width="76" height="296" rx="14" fill="rgba(251,191,36,0.2)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <ellipse cx="798" cy="452" rx="206" ry="38" fill="none" stroke="rgba(45,212,191,0.92)" stroke-width="2.4" stroke-dasharray="8 4"/>
+      <!-- Right smart gas meter internal copper spring & solar inverter dongle -->
+      <rect x="1178" y="352" width="76" height="184" rx="10" fill="rgba(251,191,36,0.2)" stroke="rgba(251,191,36,0.96)" stroke-width="2.4"/>
+      <rect x="1370" y="498" width="60" height="106" rx="10" fill="rgba(45,212,191,0.22)" stroke="rgba(45,212,191,0.96)" stroke-width="2.4"/>
+    `;
+  } else if (kind === 'starlink_rv') {
+    blueprint = `
+      <!-- Front roof tilted consumer Starlink Ku-band flat-panel phased array -->
+      <polygon points="502,166 672,62 712,92 544,196" fill="rgba(251,191,36,0.24)" stroke="rgba(251,191,36,0.98)" stroke-width="2.8"/>
+      <path d="M598 118 L516 14 M598 118 L598 10 M598 118 L688 18" stroke="rgba(45,212,191,0.88)" stroke-width="2.2" stroke-dasharray="6 4"/>
+      <!-- Rear roof glossy black 5G/Wi-Fi combo dome -->
+      <rect x="786" y="182" width="188" height="68" rx="16" fill="rgba(45,212,191,0.2)" stroke="rgba(45,212,191,0.96)" stroke-width="2.4"/>
+      <!-- Rear bumper tall dual-band VHF/UHF overland whip -->
+      <rect x="1136" y="46" width="48" height="538" rx="12" fill="rgba(251,191,36,0.14)" stroke="rgba(251,191,36,0.94)" stroke-width="2.2" stroke-dasharray="8 4"/>
+      <!-- Right foreground BeiDou handheld satellite box & camping weather mast -->
+      <rect x="1194" y="584" width="96" height="176" rx="14" fill="rgba(251,191,36,0.2)" stroke="rgba(251,191,36,0.96)" stroke-width="2.4"/>
+      <rect x="1324" y="472" width="124" height="278" rx="14" fill="rgba(45,212,191,0.16)" stroke="rgba(45,212,191,0.94)" stroke-width="2.2"/>
+    `;
+  } else if (kind === 'agri_port_agv') {
+    blueprint = `
+      <!-- Tractor twin roof RTK GNSS baseline mushrooms -->
+      <rect x="352" y="198" width="246" height="72" rx="14" fill="rgba(251,191,36,0.2)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <line x1="392" y1="234" x2="558" y2="234" stroke="rgba(45,212,191,0.96)" stroke-width="2.6" stroke-dasharray="6 4"/>
+      <!-- Tractor front hood 77 GHz dust-penetrating mmWave radar -->
+      <rect x="272" y="366" width="90" height="58" rx="8" fill="rgba(45,212,191,0.22)" stroke="rgba(45,212,191,0.96)" stroke-width="2.4"/>
+      <path d="M276 395 L138 344 M276 395 L124 395 M276 395 L138 446" stroke="rgba(45,212,191,0.82)" stroke-width="2" stroke-dasharray="6 4"/>
+      <!-- Tractor rear cab 4G/900 MHz LoRa whip -->
+      <rect x="654" y="132" width="52" height="184" rx="10" fill="rgba(251,191,36,0.16)" stroke="rgba(251,191,36,0.94)" stroke-width="2.2"/>
+      <!-- Port AGV front deck cylindrical 5G private-network dome -->
+      <rect x="998" y="394" width="84" height="132" rx="14" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <!-- Pier concrete cutaway embedded magnetic/UWB pucks -->
+      <polygon points="748,718 1152,718 1118,798 712,798" fill="rgba(45,212,191,0.18)" stroke="rgba(45,212,191,0.96)" stroke-width="2.4" stroke-dasharray="8 4"/>
+    `;
+  } else if (kind === 'heavy_rocket') {
+    blueprint = `
+      <!-- Munson 360-degree gold wraparound conformal telemetry band -->
+      <polygon points="1064,306 1126,298 1152,472 1088,480" fill="rgba(251,191,36,0.26)" stroke="rgba(251,191,36,0.98)" stroke-width="3"/>
+      <ellipse cx="1112" cy="390" rx="18" ry="96" transform="rotate(-8 1112 390)" fill="none" stroke="rgba(45,212,191,0.92)" stroke-width="2.4" stroke-dasharray="7 4"/>
+      <!-- Mid core stage recessed FTS cavity slot & flush GNSS ceramic patch -->
+      <rect x="802" y="408" width="70" height="52" rx="8" fill="rgba(45,212,191,0.22)" stroke="rgba(45,212,191,0.96)" stroke-width="2.4"/>
+      <circle cx="920" cy="422" r="34" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.96)" stroke-width="2.4"/>
+      <!-- Lower core stage dual C-band radar transponder conformal windows -->
+      <rect x="460" y="416" width="90" height="148" rx="10" fill="rgba(45,212,191,0.16)" stroke="rgba(45,212,191,0.95)" stroke-width="2.4" stroke-dasharray="7 4"/>
+      <!-- Payload fairing flush RF-transparent reradiation test window -->
+      <rect x="1248" y="326" width="104" height="66" rx="10" fill="rgba(251,191,36,0.24)" stroke="rgba(251,191,36,0.96)" stroke-width="2.6"/>
+      <path d="M1300 324 L1300 218 M1300 324 L1238 232 M1300 324 L1362 232" stroke="rgba(45,212,191,0.84)" stroke-width="2" stroke-dasharray="6 4"/>
+    `;
+  } else if (kind === 'aircraft_carrier') {
+    blueprint = `
+      <!-- Integrated stealth island dual-band S+X AESA faces -->
+      <polygon points="932,276 1044,276 1058,378 924,378" fill="rgba(251,191,36,0.22)" stroke="rgba(251,191,36,0.98)" stroke-width="2.6"/>
+      <!-- Mast-top solid-state TACAN omni drum -->
+      <circle cx="984" cy="172" r="46" fill="rgba(45,212,191,0.2)" stroke="rgba(45,212,191,0.96)" stroke-width="2.6" stroke-dasharray="7 4"/>
+      <!-- Aft sponson twin SPN-46 precision automatic carrier landing dishes -->
+      <rect x="1048" y="330" width="70" height="72" rx="10" fill="rgba(251,191,36,0.24)" stroke="rgba(251,191,36,0.96)" stroke-width="2.4"/>
+      <path d="M1118 366 L1466 476 M1118 366 L1484 422" stroke="rgba(45,212,191,0.86)" stroke-width="2.2" stroke-dasharray="7 4"/>
+      <!-- Flight-deck edge motorized fold-down horizontal-tilted HF whip array -->
+      <polygon points="1220,446 1444,446 1456,548 1212,548" fill="rgba(251,191,36,0.16)" stroke="rgba(251,191,36,0.95)" stroke-width="2.4" stroke-dasharray="8 4"/>
+      <!-- Aft sponson & island UHF / Link-16 datalink domes -->
+      <rect x="1016" y="492" width="164" height="68" rx="12" fill="rgba(45,212,191,0.18)" stroke="rgba(45,212,191,0.95)" stroke-width="2.4"/>
+    `;
   }
 
   // Add subtle crosshairs and radar pulse rings at every hotspot position
@@ -1551,6 +1727,322 @@ export function renderAntennaCloseupSvg(kind) {
         <text x="164" y="42" font-size="9" fill="#B45309" font-weight="600">齐平防勾挂芳纶透波罩</text>
         <text x="164" y="60" font-size="8.5" fill="#0F766E">铝壳屏蔽人体 · 零 SAR 风险</text>
         <text x="164" y="78" font-size="8.5" fill="#475569">耐 -150°C 至 +120°C 真空</text>
+      `);
+
+    case 'ils_localizer_row':
+      return frame('TOP VIEW · ILS LOCALIZER 90 Hz / 150 Hz DUAL-BEAM', `
+        <line x1="26" y1="64" x2="152" y2="64" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <g stroke="#B45309" stroke-width="2.6">
+          <line x1="42" y1="42" x2="42" y2="86"/>
+          <line x1="60" y1="46" x2="60" y2="82"/>
+          <line x1="78" y1="50" x2="78" y2="78"/>
+        </g>
+        <path d="M84 64 Q124 22 156 44 Q124 64 84 64 Z" fill="#0F766E" fill-opacity="0.22" stroke="#0F766E" stroke-width="1.6"/>
+        <path d="M84 64 Q124 106 156 84 Q124 64 84 64 Z" fill="#B45309" fill-opacity="0.22" stroke="#B45309" stroke-width="1.6"/>
+        <text x="166" y="40" font-size="9" fill="#B45309" font-weight="600">左 90 Hz / 右 150 Hz 等强对中</text>
+        <text x="166" y="58" font-size="8.5" fill="#0F766E">水平极化 LPDA 压低侧瓣</text>
+        <text x="166" y="76" font-size="8.5" fill="#475569">浓雾中 0.05° 引导对准中线</text>
+      `);
+
+    case 'dvor_alford_ring':
+      return frame('TOP VIEW · DVOR 48-ELEMENT ALFORD LOOP CIRCLE', `
+        <circle cx="88" cy="64" r="44" fill="#E2E8F0" stroke="#475569" stroke-width="1.6"/>
+        <circle cx="88" cy="64" r="34" fill="none" stroke="#0F766E" stroke-width="2" stroke-dasharray="4 4"/>
+        <circle cx="88" cy="64" r="7" fill="#B45309"/>
+        <circle cx="122" cy="64" r="4.5" fill="#B45309"/>
+        <path d="M122 58 A34 34 0 0 0 112 40" fill="none" stroke="#B45309" stroke-width="2"/>
+        <text x="150" y="42" font-size="9" fill="#B45309" font-weight="600">48 元电子旋转阿尔福德环</text>
+        <text x="150" y="60" font-size="8.5" fill="#0F766E">每秒 30 圈合成多普勒频偏</text>
+        <text x="150" y="78" font-size="8.5" fill="#475569">30 m 反射网隔绝山丘多径</text>
+      `);
+
+    case 'atc_asr_ssr':
+      return frame('SIDE VIEW · ATC PRIMARY ASR MESH + TOP SSR LVA BAR', `
+        <rect x="44" y="20" width="94" height="14" rx="2" fill="#0F766E"/>
+        <path d="M52 44 Q112 72 64 102" fill="none" stroke="#B45309" stroke-width="3.2" stroke-dasharray="5 2"/>
+        <line x1="88" y1="74" x2="118" y2="66" stroke="#334155" stroke-width="2.2"/>
+        <path d="M124 27 L154 27 M124 68 L156 54 M124 76 L156 84" stroke="#0F766E" stroke-width="1.7" stroke-dasharray="4 3"/>
+        <text x="164" y="38" font-size="9" fill="#0F766E" font-weight="600">顶条 SSR 询问航班/高度</text>
+        <text x="164" y="58" font-size="8.5" fill="#B45309" font-weight="600">下锅 ASR 镂空网抗台风</text>
+        <text x="164" y="76" font-size="8.5" fill="#475569">余割平方波束兼顾远近空域</text>
+      `);
+
+    case 'road_inductive_loop':
+      return frame('CROSS-SECTION · PAVEMENT EMBEDDED INDUCTIVE LOOP', `
+        <rect x="34" y="24" width="108" height="26" rx="6" fill="#475569"/>
+        <circle cx="56" cy="52" r="8" fill="#1E293B"/>
+        <circle cx="120" cy="52" r="8" fill="#1E293B"/>
+        <rect x="20" y="64" width="136" height="44" fill="#CBD5E1" stroke="#334155" stroke-width="1.6"/>
+        <rect x="44" y="74" width="88" height="14" rx="2" fill="none" stroke="#B45309" stroke-width="3"/>
+        <path d="M62 72 Q88 46 114 72" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <text x="164" y="42" font-size="9" fill="#B45309" font-weight="600">金属车底涡流致电感骤降</text>
+        <text x="164" y="60" font-size="8.5" fill="#0F766E">20–150 kHz 近场交变磁场</text>
+        <text x="164" y="78" font-size="8.5" fill="#475569">暴雨大雾黑夜全天候触发</text>
+      `);
+
+    case 'retail_eas_gate':
+      return frame('FRONT VIEW · FIGURE-8 ANTI-NOISE EAS SECURITY LOOP', `
+        <rect x="40" y="16" width="92" height="104" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+        <rect x="56" y="24" width="60" height="36" rx="4" fill="none" stroke="#B45309" stroke-width="2.6"/>
+        <rect x="56" y="72" width="60" height="36" rx="4" fill="none" stroke="#0F766E" stroke-width="2.6"/>
+        <path d="M74 60 L98 72 M98 60 L74 72" stroke="#334155" stroke-width="1.8"/>
+        <text x="148" y="42" font-size="9" fill="#B45309" font-weight="600">上下反绕“8 字”平衡双环</text>
+        <text x="148" y="60" font-size="8.5" fill="#0F766E">远场杂波一正一负自动抵消</text>
+        <text x="148" y="78" font-size="8.5" fill="#475569">8.2 MHz / 58 kHz 近场抓标签</text>
+      `);
+
+    case 'uhf_checkout_pad':
+      return frame('CROSS-SECTION · SHIELDED UHF RAPID CHECKOUT WELL', `
+        <path d="M32 34 V104 H146 V34" fill="#F1F5F9" stroke="#334155" stroke-width="3.5"/>
+        <rect x="44" y="92" width="90" height="8" fill="#B45309"/>
+        <path d="M58 88 Q89 48 120 88 M72 88 Q89 62 106 88" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <text x="160" y="42" font-size="9" fill="#B45309" font-weight="600">法拉第金属屏蔽防外泄串读</text>
+        <text x="160" y="60" font-size="8.5" fill="#0F766E">3D 多极化 0.5 秒全扫叠衣</text>
+        <text x="160" y="78" font-size="8.5" fill="#475569">槽外 20 cm 场强骤降 30 dB</text>
+      `);
+
+    case 'bike_horseshoe_lock':
+      return frame('CROSS-SECTION · SMART BIKE LOCK DUAL-BAND ANTENNAS', `
+        <rect x="34" y="28" width="114" height="72" rx="14" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+        <rect x="52" y="34" width="38" height="14" rx="2" fill="#B45309"/>
+        <rect x="102" y="48" width="32" height="36" rx="2" fill="#0F766E"/>
+        <path d="M71 32 L54 10 M71 32 L71 8 M71 32 L88 10" stroke="#B45309" stroke-width="1.7" stroke-dasharray="4 2"/>
+        <text x="160" y="42" font-size="9" fill="#B45309" font-weight="600">朝天 L1+L5 双频北斗贴片</text>
+        <text x="160" y="60" font-size="8.5" fill="#0F766E">侧壁 4G Cat.1 / NB-IoT FPC</text>
+        <text x="160" y="78" font-size="8.5" fill="#475569">30 cm 级定点入框停放判定</text>
+      `);
+
+    case 'weather_radome_dish':
+      return frame('CROSS-SECTION · GEODESIC RADOME + 8.5 m DUAL-POL DISH', `
+        <circle cx="88" cy="64" r="48" fill="#F8FAFC" stroke="#64748B" stroke-width="2" stroke-dasharray="6 3"/>
+        <path d="M62 34 Q112 64 62 94" fill="none" stroke="#B45309" stroke-width="3.2"/>
+        <line x1="88" y1="64" x2="112" y2="64" stroke="#334155" stroke-width="2.4"/>
+        <path d="M114 54 L152 44 M114 64 L156 64 M114 74 L152 84" stroke="#0F766E" stroke-width="1.7" stroke-dasharray="4 3"/>
+        <text x="162" y="40" font-size="9" fill="#B45309" font-weight="600">H+V 双极化分辨雨滴与冰雹</text>
+        <text x="162" y="58" font-size="8.5" fill="#0F766E">随机三角玻璃钢罩插损 &lt;0.3 dB</text>
+        <text x="162" y="76" font-size="8.5" fill="#475569">0.95° 铅笔波束扫 450 km 暴雨</text>
+      `);
+
+    case 'wind_profiler_grid':
+      return frame('ELEVATION · FENCED UHF 5-BEAM WIND PROFILER ARRAY', `
+        <path d="M22 66 L36 104 H140 L154 66" fill="none" stroke="#475569" stroke-width="2.6"/>
+        <g stroke="#B45309" stroke-width="2.8">
+          <line x1="48" y1="94" x2="64" y2="94"/>
+          <line x1="72" y1="94" x2="88" y2="94"/>
+          <line x1="96" y1="94" x2="112" y2="94"/>
+          <line x1="120" y1="94" x2="136" y2="94"/>
+        </g>
+        <path d="M88 90 L88 18 M88 90 L52 24 M88 90 L124 24" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <text x="164" y="42" font-size="9" fill="#B45309" font-weight="600">金属斜围栏压制地面杂波</text>
+        <text x="164" y="60" font-size="8.5" fill="#0F766E">垂直 + 四向 15° 五波束电扫</text>
+        <text x="164" y="78" font-size="8.5" fill="#475569">晴空万里直测万米高空风速</text>
+      `);
+
+    case 'mmwave_body_scanner':
+      return frame('TOP VIEW · 24–30 GHz HOLOGRAPHIC SCANNER ARC', `
+        <circle cx="88" cy="64" r="42" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="5 3"/>
+        <circle cx="88" cy="64" r="14" fill="#CBD5E1" stroke="#334155" stroke-width="1.8"/>
+        <path d="M48 44 A42 42 0 0 0 48 84" fill="none" stroke="#B45309" stroke-width="5"/>
+        <path d="M52 54 L76 60 M50 64 L74 64 M52 74 L76 68" stroke="#0F766E" stroke-width="1.7" stroke-dasharray="3 2"/>
+        <text x="146" y="42" font-size="9" fill="#B45309" font-weight="600">百元电子开关线阵 1.5 秒扫身</text>
+        <text x="146" y="60" font-size="8.5" fill="#0F766E">穿衣物、皮肤全反射 · 零 X 光</text>
+        <text x="146" y="78" font-size="8.5" fill="#475569">2 mm 精度揪出非金属藏匿物</text>
+      `);
+
+    case 'mri_birdcage_coil':
+      return frame('CROSS-SECTION · MRI 64/128 MHz BIRDCAGE RF COIL', `
+        <circle cx="88" cy="64" r="42" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+        <circle cx="88" cy="64" r="32" fill="none" stroke="#B45309" stroke-width="2.4"/>
+        <g fill="#B45309">
+          ${[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+            const r = (deg * Math.PI) / 180;
+            return `<circle cx="${(88 + 32 * Math.cos(r)).toFixed(1)}" cy="${(64 + 32 * Math.sin(r)).toFixed(1)}" r="3.4"/>`;
+          }).join('')}
+        </g>
+        <path d="M68 64 H108 M98 56 L108 64 L98 72" fill="none" stroke="#0F766E" stroke-width="2"/>
+        <text x="146" y="40" font-size="9" fill="#B45309" font-weight="600">正交双馈圆极化旋转磁场 B1+</text>
+        <text x="146" y="58" font-size="8.5" fill="#0F766E">精准激发 1.5T/3T 氢质子共振</text>
+        <text x="146" y="76" font-size="8.5" fill="#475569">腔内射频场均匀度 &gt; 95%</text>
+      `);
+
+    case 'capsule_helix_pill':
+      return frame('CUTAWAY · 402 MHz INGESTIBLE CAPSULE HELIX ANTENNA', `
+        <rect x="26" y="42" width="120" height="44" rx="22" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+        <circle cx="50" cy="64" r="10" fill="#1E293B"/>
+        <path d="M88 48 V80 M98 48 V80 M108 48 V80 M118 48 V80 M128 48 V80" stroke="#B45309" stroke-width="2.6"/>
+        <path d="M108 40 Q108 16 144 18 M108 88 Q108 112 144 110" fill="none" stroke="#0F766E" stroke-width="1.7" stroke-dasharray="4 2"/>
+        <text x="158" y="42" font-size="9" fill="#B45309" font-weight="600">借人体高介电 εr≈50 缩波长</text>
+        <text x="158" y="60" font-size="8.5" fill="#0F766E">402 MHz MICS 医疗专用频段</text>
+        <text x="158" y="78" font-size="8.5" fill="#475569">2.6 cm 药丸连拍 5 万张肠镜图</text>
+      `);
+
+    case 'rtk_mower_dome':
+      return frame('SYSTEM · RTK MOWER DOME + SUB-GHz LoRa BASE LINK', `
+        <path d="M36 96 V58 Q36 42 66 42 Q96 42 96 58 V96 Z" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+        <rect x="46" y="74" width="40" height="12" fill="#B45309"/>
+        <line x1="26" y1="96" x2="106" y2="96" stroke="#475569" stroke-width="4"/>
+        <line x1="136" y1="22" x2="136" y2="106" stroke="#0F766E" stroke-width="2.8"/>
+        <circle cx="136" cy="22" r="4" fill="#B45309"/>
+        <path d="M132 34 Q102 36 86 48" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <text x="154" y="42" font-size="9" fill="#B45309" font-weight="600">L1+L2+L5 扼流圆极化顶罩</text>
+        <text x="154" y="60" font-size="8.5" fill="#0F766E">LoRa 绕墙传 2 cm 差分修正</text>
+        <text x="154" y="78" font-size="8.5" fill="#475569">告别传统花园地下埋设边界线</text>
+      `);
+
+    case 'uwb_garden_beacon':
+      return frame('TOP VIEW · WIRE-FREE UWB LAWN FENCE TRIANGULATION', `
+        <rect x="26" y="24" width="108" height="82" rx="6" fill="#CCFBF1" fill-opacity="0.35" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="5 3"/>
+        <g fill="#B45309">
+          <rect x="20" y="18" width="12" height="12" rx="2"/>
+          <rect x="128" y="18" width="12" height="12" rx="2"/>
+          <rect x="20" y="100" width="12" height="12" rx="2"/>
+          <rect x="128" y="100" width="12" height="12" rx="2"/>
+        </g>
+        <circle cx="80" cy="65" r="9" fill="#334155"/>
+        <path d="M32 30 L74 60 M128 30 L86 60 M32 100 L74 70 M128 100 L86 70" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <text x="152" y="42" font-size="9" fill="#B45309" font-weight="600">四角 UWB 脉冲定位小桩</text>
+        <text x="152" y="60" font-size="8.5" fill="#0F766E">6.5/8 GHz 纳秒级飞行测距</text>
+        <text x="152" y="78" font-size="8.5" fill="#475569">浓密树荫下 10 cm 精定花坛边</text>
+      `);
+
+    case 'airtag_coin_ring':
+      return frame('CUTAWAY · COIN TRACKER BLE RING + UWB + CR2032 GND', `
+        <circle cx="86" cy="64" r="44" fill="#F8FAFC" stroke="#64748B" stroke-width="2"/>
+        <circle cx="86" cy="64" r="24" fill="#CBD5E1" stroke="#334155" stroke-width="1.8"/>
+        <path d="M86 24 A40 40 0 0 1 124 76" fill="none" stroke="#B45309" stroke-width="4.5"/>
+        <path d="M118 88 A40 40 0 0 1 58 92" fill="none" stroke="#0F766E" stroke-width="4.5"/>
+        <text x="86" y="67" text-anchor="middle" font-size="8" fill="#1E293B" font-weight="700">CR2032</text>
+        <text x="146" y="40" font-size="9" fill="#B45309" font-weight="600">外圈 2.4G 蓝牙弧借电池作地</text>
+        <text x="146" y="58" font-size="8.5" fill="#0F766E">内弧 6.5–8G UWB 箭头精寻</text>
+        <text x="146" y="76" font-size="8.5" fill="#475569">顶盖 13.56M NFC 失物招领</text>
+      `);
+
+    case 'esl_meander_pcb':
+      return frame('TOP VIEW · E-INK SHELF LABEL CORNER PCB MEANDER', `
+        <rect x="26" y="24" width="116" height="82" rx="6" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
+        <rect x="34" y="34" width="66" height="62" fill="#E2E8F0" stroke="#94A3B8"/>
+        <path d="M108 82 V34 H116 V64 H124 V34 H132 V64" fill="none" stroke="#B45309" stroke-width="2.6" stroke-linejoin="miter"/>
+        <path d="M138 48 L156 36 M138 56 L158 56 M138 64 L156 76" stroke="#0F766E" stroke-width="1.7" stroke-dasharray="3 2"/>
+        <text x="164" y="42" font-size="9" fill="#B45309" font-weight="600">板角零成本蚀刻蛇形铜箔</text>
+        <text x="164" y="60" font-size="8.5" fill="#0F766E">避开后方金属货架导轨失谐</text>
+        <text x="164" y="78" font-size="8.5" fill="#475569">纽扣电池 5–10 年批量无线改价</text>
+      `);
+
+    case 'manhole_nbiot_water':
+      return frame('CROSS-SECTION · CAST-IRON MANHOLE NB-IoT WATER METER', `
+        <rect x="22" y="44" width="128" height="10" rx="2" fill="#1E293B"/>
+        <rect x="32" y="54" width="108" height="58" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+        <circle cx="86" cy="92" r="14" fill="#64748B"/>
+        <line x1="68" y1="88" x2="68" y2="56" stroke="#B45309" stroke-width="3.6"/>
+        <path d="M26 42 Q46 14 78 16 M146 42 Q126 14 96 16" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <text x="162" y="40" font-size="9" fill="#B45309" font-weight="600">800/900 MHz 防水抗失谐螺旋</text>
+        <text x="162" y="58" font-size="8.5" fill="#0F766E">借铸铁井盖缝隙衍射钻出地面</text>
+        <text x="162" y="76" font-size="8.5" fill="#475569">NB-IoT +20 dB 超强地下穿透</text>
+      `);
+
+    case 'gas_spring_monopole':
+      return frame('CROSS-SECTION · SMART GAS METER COIL-SPRING MONOPOLE', `
+        <rect x="38" y="20" width="96" height="92" rx="8" fill="#E2E8F0" stroke="#334155" stroke-width="1.8"/>
+        <rect x="46" y="88" width="80" height="14" fill="#065F46" fill-opacity="0.24" stroke="#065F46"/>
+        <path d="M86 88 L76 80 L96 72 L76 64 L96 56 L76 48 L96 40 L76 32 L86 26" fill="none" stroke="#B45309" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M138 56 Q152 46 158 56" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+        <text x="150" y="42" font-size="9" fill="#B45309" font-weight="600">绕铜弹簧分布电感缩至 3 cm</text>
+        <text x="150" y="60" font-size="8.5" fill="#0F766E">直焊主板 · 成本低至几毛钱</text>
+        <text x="150" y="78" font-size="8.5" fill="#475569">本质安全防爆 · 电池撑 8 年</text>
+      `);
+
+    case 'starlink_consumer_dish':
+      return frame('CROSS-SECTION · 1200-ELEMENT KU-BAND LEO FLAT DISH', `
+        <polygon points="28,74 138,44 146,60 36,90" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+        <g fill="#B45309">
+          ${[44, 64, 84, 104, 124].map((x, i) => `<rect x="${x}" y="${69 - i * 5.2}" width="11" height="4" transform="rotate(-15 ${x} ${69 - i * 5.2})"/>`).join('')}
+        </g>
+        <path d="M86 54 L62 12 M86 54 L94 10 M86 54 L126 18" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <text x="156" y="40" font-size="9" fill="#B45309" font-weight="600">多层低成本 PCB 硅基相控阵</text>
+        <text x="156" y="58" font-size="8.5" fill="#0F766E">±55° 纯电子毫秒级无缝追星</text>
+        <text x="156" y="76" font-size="8.5" fill="#475569">无转动件 · 自发热自动融雪</text>
+      `);
+
+    case 'overland_dualband_whip':
+      return frame('ELEVATION · 144/430 MHz COLLINEAR DUAL-BAND WHIP', `
+        <rect x="28" y="96" width="112" height="14" fill="#475569"/>
+        <line x1="84" y1="96" x2="84" y2="16" stroke="#1E293B" stroke-width="3.2"/>
+        <rect x="78" y="48" width="12" height="16" rx="4" fill="#B45309"/>
+        <path d="M76 56 Q34 50 22 60 M92 56 Q134 50 146 60" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <text x="154" y="42" font-size="9" fill="#B45309" font-weight="600">中段倒相线圈双振子同相叠加</text>
+        <text x="154" y="60" font-size="8.5" fill="#0F766E">波瓣压向地平线 · 通联 40 km</text>
+        <text x="154" y="78" font-size="8.5" fill="#475569">车身钢壳做天然巨型参考地</text>
+      `);
+
+    case 'tractor_dual_rtk':
+      return frame('FRONT VIEW · TWIN-DOME 1.2 m BASELINE RTK HEADING', `
+        <line x1="34" y1="68" x2="146" y2="68" stroke="#334155" stroke-width="4"/>
+        <path d="M36 68 V46 Q36 34 52 34 Q68 34 68 46 V68 Z" fill="#FFFFFF" stroke="#B45309" stroke-width="2"/>
+        <path d="M112 68 V46 Q112 34 128 34 Q144 34 144 46 V68 Z" fill="#FFFFFF" stroke="#B45309" stroke-width="2"/>
+        <line x1="52" y1="84" x2="128" y2="84" stroke="#0F766E" stroke-width="2" stroke-dasharray="4 2"/>
+        <text x="90" y="98" text-anchor="middle" font-size="8.5" fill="#0F766E" font-weight="600">基线 B ≈ 1.2 m</text>
+        <text x="160" y="40" font-size="9" fill="#B45309" font-weight="600">双蘑菇载波相位干涉测航向</text>
+        <text x="160" y="58" font-size="8.5" fill="#0F766E">原地静止即测 0.1° 精确车头</text>
+        <text x="160" y="76" font-size="8.5" fill="#475569">±2.5 cm 笔直跨年复耕麦垄</text>
+      `);
+
+    case 'port_agv_pucks':
+      return frame('CROSS-SECTION · PORT PIER MAGNETIC / UWB DOCKING PUCKS', `
+        <rect x="28" y="24" width="118" height="24" rx="4" fill="#334155"/>
+        <text x="87" y="40" text-anchor="middle" font-size="8.5" fill="#F8FAFC" font-weight="600">AGV 车底定位传感阵</text>
+        <rect x="20" y="78" width="134" height="32" fill="#CBD5E1" stroke="#475569" stroke-width="1.6"/>
+        <ellipse cx="58" cy="84" rx="16" ry="5" fill="#B45309"/>
+        <ellipse cx="116" cy="84" rx="16" ry="5" fill="#B45309"/>
+        <path d="M58 50 V78 M116 50 V78" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <text x="164" y="42" font-size="9" fill="#B45309" font-weight="600">混凝土预埋磁钉 / UWB 圆盘</text>
+        <text x="164" y="60" font-size="8.5" fill="#0F766E">岸桥下无卫星仍 ±1.5 cm 精停</text>
+        <text x="164" y="78" font-size="8.5" fill="#475569">百吨重卡日碾万次十年免维护</text>
+      `);
+
+    case 'rocket_munson_wrap':
+      return frame('CROSS-SECTION · 360° MUNSON WRAPAROUND TELEMETRY RING', `
+        <circle cx="88" cy="64" r="34" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+        <circle cx="88" cy="64" r="39" fill="none" stroke="#B45309" stroke-width="5" stroke-dasharray="16 5"/>
+        <circle cx="88" cy="64" r="50" fill="none" stroke="#0F766E" stroke-width="1.7" stroke-dasharray="5 3"/>
+        <text x="88" y="67" text-anchor="middle" font-size="8.5" fill="#1E293B" font-weight="700">箭体截面</text>
+        <text x="150" y="40" font-size="9" fill="#B45309" font-weight="600">360° 整圈环绕薄层微带阵</text>
+        <text x="150" y="58" font-size="8.5" fill="#0F766E">滚动面纹波 &lt; ±2 dB 零盲区</text>
+        <text x="150" y="76" font-size="8.5" fill="#475569">零气动突起 · 抗 20 马赫热流</text>
+      `);
+
+    case 'rocket_fairing_window':
+      return frame('CROSS-SECTION · CARBON FAIRING RF-TRANSPARENT WINDOW', `
+        <path d="M52 20 Q124 20 132 64 Q124 108 52 108" fill="none" stroke="#334155" stroke-width="6"/>
+        <path d="M128 46 Q134 64 128 82" fill="none" stroke="#B45309" stroke-width="6"/>
+        <rect x="64" y="48" width="32" height="32" rx="4" fill="#64748B"/>
+        <path d="M98 64 H158" stroke="#0F766E" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="164" y="42" font-size="9" fill="#B45309" font-weight="600">石英蜂窝夹芯透波窗 (&lt;0.5 dB)</text>
+        <text x="164" y="60" font-size="8.5" fill="#0F766E">穿透碳纤屏蔽罩为卫星终检</text>
+        <text x="164" y="78" font-size="8.5" fill="#475569">合罩后倒计时直测 GNSS/测控</text>
+      `);
+
+    case 'carrier_spn46_acls':
+      return frame('ELEVATION · SPN-46 TWIN-DISH AUTOMATIC CARRIER LANDING', `
+        <rect x="24" y="88" width="94" height="22" fill="#475569"/>
+        <path d="M48 64 Q64 76 48 88" fill="none" stroke="#B45309" stroke-width="3.2"/>
+        <path d="M72 64 Q88 76 72 88" fill="none" stroke="#B45309" stroke-width="3.2"/>
+        <path d="M84 74 L148 30 M84 78 L152 44" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <polygon points="146,24 166,28 152,38" fill="#1E293B"/>
+        <text x="162" y="48" font-size="9" fill="#B45309" font-weight="600">Ka/X 双锅 0.5° 针束精跟</text>
+        <text x="162" y="66" font-size="8.5" fill="#0F766E">实时补偿风浪甲板纵横摇摆</text>
+        <text x="162" y="84" font-size="8.5" fill="#475569">暗夜暴雨引导战机自动挂索</text>
+      `);
+
+    case 'carrier_tilting_hf':
+      return frame('ELEVATION · DECK-EDGE MOTORIZED 90° FOLD-DOWN HF WHIP', `
+        <rect x="20" y="72" width="66" height="34" fill="#475569"/>
+        <circle cx="88" cy="76" r="6" fill="#1E293B"/>
+        <line x1="88" y1="70" x2="88" y2="20" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="94" y1="76" x2="152" y2="76" stroke="#B45309" stroke-width="3.5"/>
+        <path d="M94 34 A42 42 0 0 1 130 68" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="4 2"/>
+        <text x="162" y="42" font-size="9" fill="#B45309" font-weight="600">起降战机时电动放平 90°</text>
+        <text x="162" y="60" font-size="8.5" fill="#0F766E">绝不刮碰舰载机大翼尖</text>
+        <text x="162" y="78" font-size="8.5" fill="#475569">2–30 MHz 借海水表面波传洋</text>
       `);
 
     case 'hf_whip':

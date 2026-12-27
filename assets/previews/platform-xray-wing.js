@@ -942,13 +942,13 @@ function initPlatformXRayWing() {
             <p style="font-size:0.88rem;color:#475569;margin:0">
               ${
                 state.domainId !== 'all' && (domainCounts[state.domainId]?.live || 0) === 0
-                  ? `「${escapeHtml(domainMap[state.domainId]?.nameZh)}」首批展品正在制作中，当前可先点击右上角「35 平台全谱系名录」查看该领域的全部规划清单。`
+                  ? `「${escapeHtml(domainMap[state.domainId]?.nameZh)}」首批展品正在制作中，当前可先点击右上角「${progress.totalCount} 平台全谱系名录」查看该领域的全部规划清单。`
                   : '当前检索条件下暂无匹配的已上线搭载平台。'
               }
             </p>
             <div style="margin-top:0.9rem;display:flex;justify-content:center;gap:0.6rem;flex-wrap:wrap">
               <button type="button" class="pxw-btn pxw-btn-primary" data-reset-filters>查看全部 ${progress.liveCount} 个已上线平台</button>
-              <button type="button" class="pxw-btn" data-open-catalog35>打开 35 平台全谱系名录</button>
+              <button type="button" class="pxw-btn" data-open-catalog35>打开 ${progress.totalCount} 平台全谱系名录</button>
             </div>
           </div>
         `
@@ -1022,7 +1022,7 @@ function initPlatformXRayWing() {
           </div>
           <div class="pxw-toolbar-actions">
             <button type="button" class="pxw-btn pxw-btn-primary" data-open-catalog35>
-              35 平台全谱系名录（${progress.liveCount}/${progress.totalCount}）
+              ${progress.totalCount} 平台全谱系名录（${progress.liveCount}/${progress.totalCount}）
             </button>
             ${
               state.domainId !== 'all' || state.query.trim()
@@ -1043,16 +1043,16 @@ function initPlatformXRayWing() {
         <div>
           <p class="pxw-roadmap-title">${
             progress.remainingCount === 0
-              ? `7 大军民应用领域 · 35 座搭载平台全谱系已全部上线（${progress.liveCount} / ${progress.totalCount} 座 · ${progress.liveCount * 5} 处天线热点）`
-              : `7 大军民应用领域 · 35 座搭载平台持续扩建中（已上线 ${progress.liveCount} / ${progress.totalCount} 座）`
+              ? `7 大军民应用领域 · ${progress.totalCount} 座搭载平台全谱系已全部上线（${progress.liveCount} / ${progress.totalCount} 座 · ${progress.liveCount * 5} 处天线热点）`
+              : `7 大军民应用领域 · ${progress.totalCount} 座搭载平台扩建中（已上线 ${progress.liveCount} / ${progress.totalCount} 座 · ${progress.liveCount * 5} 处天线热点）`
           }</p>
           <p class="pxw-roadmap-sub">${
             progress.remainingCount === 0
-              ? '涵盖消费电子、智能家居、地面基建、航空、海事水下、陆地单兵及航天深空探测全部 35 座典型平台；下一步将为剖面透视后的特写天线逐一升级实物级三维硬件渲染。'
-              : `仅剩最后 ${progress.remainingCount} 座航天与深空探测平台，全平台建成后将继续精绘透视天线实物渲染。`
+              ? `涵盖消费电子、智能家居与零售医疗、地面基建交通、航空、海事水下、陆地单兵及航天深空探测全部 ${progress.totalCount} 座典型平台；下一步将为剖面透视后的特写天线逐一升级实物级三维硬件渲染。`
+              : `剩余 ${progress.remainingCount} 座新增常见平台（扫地机与割草机、AirTag/领夹麦/电子价签、智能水电气表、家用星链与露营房车、自动驾驶农机与港口集卡、重型运载火箭、大型航空母舰）即将补全，建齐后统一升级实物级天线特写渲染。`
           }</p>
         </div>
-        <button type="button" class="pxw-btn" data-open-catalog35>查看全部 35 平台全谱系名录</button>
+        <button type="button" class="pxw-btn" data-open-catalog35>查看全部 ${progress.totalCount} 平台全谱系名录</button>
       </div>
     `;
 
@@ -1330,10 +1330,10 @@ function initPlatformXRayWing() {
           <div class="pxw-catalog-modal" role="dialog" aria-modal="true" aria-labelledby="pxw-cat35-title">
             <div class="pxw-modal-head">
               <div class="pxw-modal-title-block">
-                <span class="pxw-modal-kicker">PLATFORM X-RAY MASTER DIRECTORY · 7 大领域 / 35 座平台</span>
-                <h2 id="pxw-cat35-title" class="pxw-modal-title">35 平台全谱系策展名录</h2>
+                <span class="pxw-modal-kicker">PLATFORM X-RAY MASTER DIRECTORY · 7 大领域 / ${PLATFORM_CATALOG_35.length} 座平台</span>
+                <h2 id="pxw-cat35-title" class="pxw-modal-title">${PLATFORM_CATALOG_35.length} 平台全谱系策展名录</h2>
               </div>
-              <button type="button" class="pxw-btn" data-close-modal aria-label="关闭 35 平台名录">关闭</button>
+              <button type="button" class="pxw-btn" data-close-modal aria-label="关闭 ${PLATFORM_CATALOG_35.length} 平台名录">关闭</button>
             </div>
             <div class="pxw-catalog-body">
               ${groupsHtml}

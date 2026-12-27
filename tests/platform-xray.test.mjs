@@ -15,9 +15,9 @@ import {
   renderAntennaCloseupSvg,
 } from '../assets/previews/platform-xray-schematics.js';
 
-test('PLATFORM_DOMAINS and PLATFORM_CATALOG_35 cover all 7 domains and 35 unique platforms', () => {
+test('PLATFORM_DOMAINS and PLATFORM_CATALOG_35 cover all 7 domains and 48 unique platforms', () => {
   assert.equal(PLATFORM_DOMAINS.length, 7);
-  assert.equal(PLATFORM_CATALOG_35.length, 35);
+  assert.equal(PLATFORM_CATALOG_35.length, 48);
 
   const domainIds = new Set(PLATFORM_DOMAINS.map((d) => d.id));
   const ids = new Set();
@@ -29,21 +29,21 @@ test('PLATFORM_DOMAINS and PLATFORM_CATALOG_35 cover all 7 domains and 35 unique
     assert.ok(Array.isArray(item.keyAntennas) && item.keyAntennas.length >= 3, `Need >=3 keyAntennas on ${item.id}`);
   }
 
-  // Sum of domain planned counts equals 35 and matches catalog distribution
+  // Sum of domain planned counts equals 48 and matches catalog distribution
   const plannedSum = PLATFORM_DOMAINS.reduce((acc, d) => acc + d.plannedCount, 0);
-  assert.equal(plannedSum, 35);
+  assert.equal(plannedSum, 48);
   const counts = getDomainCounts();
-  assert.equal(counts.all.total, 35);
+  assert.equal(counts.all.total, 48);
   assert.equal(counts.all.live, LIVE_PLATFORMS.length);
   for (const d of PLATFORM_DOMAINS) {
     assert.equal(counts[d.id].total, d.plannedCount, `Domain ${d.id} catalog count mismatch`);
   }
 });
 
-test('all 35 live platforms (Batches 1-6, 100% complete) have valid images, 175 hotspots, SVG cutaways, no raw LaTeX, and verified 223-exhibit cross-links', () => {
-  assert.equal(LIVE_PLATFORMS.length, 35);
+test('all 48 live platforms (Batches 1-8, 100% complete) have valid images, 240 hotspots, SVG cutaways, no raw LaTeX, and verified 223-exhibit cross-links', () => {
+  assert.equal(LIVE_PLATFORMS.length, 48);
   const progress = getPlatformProgress();
-  assert.deepEqual(progress, { liveCount: 35, totalCount: 35, remainingCount: 0 });
+  assert.deepEqual(progress, { liveCount: 48, totalCount: 48, remainingCount: 0 });
 
   // Verify catalog status === 'live' matches LIVE_PLATFORMS exactly
   const liveIds = new Set(LIVE_PLATFORMS.map((p) => p.id));
@@ -92,21 +92,21 @@ test('all 35 live platforms (Batches 1-6, 100% complete) have valid images, 175 
     }
   }
 
-  assert.equal(totalHotspots, 175);
+  assert.equal(totalHotspots, 240);
 });
 
 test('filterPlatforms and findHotspot work accurately across domains, Chinese keywords, and frequency queries', () => {
-  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'all', query: '' }).length, 35);
-  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'consumer', query: '' }).length, 7);
-  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'smart_home', query: '' }).length, 5);
-  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'infra', query: '' }).length, 5);
+  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'all', query: '' }).length, 48);
+  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'consumer', query: '' }).length, 9);
+  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'smart_home', query: '' }).length, 9);
+  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'infra', query: '' }).length, 10);
   assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'aviation', query: '' }).length, 7);
-  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'maritime', query: '' }).length, 4);
+  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'maritime', query: '' }).length, 5);
   assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'land_tactical', query: '' }).length, 2);
-  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'space', query: '' }).length, 5);
+  assert.equal(filterPlatforms(LIVE_PLATFORMS, { domainId: 'space', query: '' }).length, 6);
 
-  // Search by hidden location or frequency across all 35 platforms (Batches 1-6)
-  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '77 GHz' }).map((p) => p.id), ['P16']);
+  // Search by hidden location or frequency across all 48 platforms (Batches 1-8)
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '77 GHz' }).map((p) => p.id), ['P16', 'P37', 'P46']);
   assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: 'NFMI' }).map((p) => p.id), ['P08']);
   assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '磁控管' }).map((p) => p.id), ['P14', 'P27']);
   assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '微波炉' }).map((p) => p.id), ['P14']);
@@ -129,6 +129,19 @@ test('filterPlatforms and findHotspot work accurately across domains, Chinese ke
   assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '探地雷达' }).map((p) => p.id), ['P33']);
   assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '防热瓦' }).map((p) => p.id), ['P34']);
   assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '史努比帽' }).map((p) => p.id), ['P35']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '航向信标' }).map((p) => p.id), ['P36']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '地感线圈' }).map((p) => p.id), ['P37']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '防盗门' }).map((p) => p.id), ['P13', 'P38']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '马蹄锁' }).map((p) => p.id), ['P39']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '风廓线' }).map((p) => p.id), ['P40']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '鸟笼' }).map((p) => p.id), ['P41']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '割草机' }).map((p) => p.id), ['P42']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '电子价签' }).map((p) => p.id), ['P43']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '铸铁井盖' }).map((p) => p.id), ['P44']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '房车' }).map((p) => p.id), ['P45']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '无人集卡' }).map((p) => p.id), ['P46']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: '芒森' }).map((p) => p.id), ['P47']);
+  assert.deepEqual(filterPlatforms(LIVE_PLATFORMS, { query: 'SPN-46' }).map((p) => p.id), ['P48']);
 
   const p01 = LIVE_PLATFORMS[0];
   assert.equal(findHotspot(p01, null).id, 'p01-nose-aesa');
