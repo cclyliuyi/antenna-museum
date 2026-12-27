@@ -179,6 +179,40 @@
     }
   }
 
+  // Vertical cylinder along Y axis (pedestals, ground discs, rods, masts, and beams)
+  function addCylY(items, proj, ctx, cx, y0, y1, cz, r, nt, fillOrRgb, stroke, zBias = 0.05, caps = true) {
+    const isTranslucent = typeof fillOrRgb === 'string';
+    for (let i = 0; i < nt; i++) {
+      const a0 = (i / nt) * Math.PI * 2;
+      const a1 = ((i + 1) / nt) * Math.PI * 2;
+      const pts = [
+        [cx + Math.cos(a0) * r, y0, cz + Math.sin(a0) * r],
+        [cx + Math.cos(a1) * r, y0, cz + Math.sin(a1) * r],
+        [cx + Math.cos(a1) * r, y1, cz + Math.sin(a1) * r],
+        [cx + Math.cos(a0) * r, y1, cz + Math.sin(a0) * r],
+      ];
+      if (isTranslucent) {
+        addQuad(items, proj, ctx, pts, fillOrRgb, stroke, 0.45, zBias);
+      } else {
+        addShadedQuad(items, proj, ctx, pts, fillOrRgb, stroke, 0.45, zBias, 0.48, 1.15);
+      }
+    }
+    if (caps) {
+      for (const yEnd of [y0, y1]) {
+        const capPts = [];
+        for (let i = 0; i < nt; i++) {
+          const a = (i / nt) * Math.PI * 2;
+          capPts.push([cx + Math.cos(a) * r, yEnd, cz + Math.sin(a) * r]);
+        }
+        if (isTranslucent) {
+          addQuad(items, proj, ctx, capPts, fillOrRgb, stroke, 0.65, zBias);
+        } else {
+          addShadedQuad(items, proj, ctx, capPts, fillOrRgb, stroke, 0.65, zBias);
+        }
+      }
+    }
+  }
+
   // Solid circular PCB disc facing -z (with rim thickness)
   function addCircDiscZ(items, proj, ctx, cx, cy, zFront, thickness, R, nt, frontRgb, rimRgb, stroke, zBias = 0.18) {
     const zBack = zFront + thickness;
@@ -2160,713 +2194,323 @@
     // Paradigm 14: 液态金属流体天线 — NO.175 微流道液态金属流体天线 (FAS)
     //   透明 PDMS 微流道内 EGaIn 液态金属柱在压电微泵驱动下连续移位，主动追踪空间衰落波峰！
     // ════════════════════════════════════════════════════════════════════════
+    // NO.175 深空波束波导抛物面天线（BWG）
+    // ════════════════════════════════════════════════════════════════════════
     '175': {
-      yaw0: 0.48,
-      pitch0: -0.54,
+      yaw0: 0.50,
+      pitch0: -0.28,
+      yawSwing: 0.24,
+      swingRate: 0.30,
+      dist: 4.55,
+      hudColor: 'rgba(180, 83, 9, 0.94)',
+      hudText: () => '34 m 深空 BWG 抛物面 · 6 镜准光学潜望光路直通地下恒温馈源室',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -1.18, 0, 1.32, 1.32, 0.08);
+        // Subterranean cylindrical pedestal feed room
+        addCylY(items, proj, ctx, 0, -1.18, -0.58, 0, 0.56, 20, ALU_LIGHT, 'rgba(71,85,105,0.45)', 0.42, true);
+        // Vertical hollow BWG periscope shaft (translucent cutaway)
+        addCylY(items, proj, ctx, 0, -0.58, 0.48, 0, 0.22, 16, 'rgba(226,232,240,0.48)', 'rgba(100,116,139,0.45)', 0.16, false);
+        // Alidade steel support tripod legs
+        for (let k = 0; k < 3; k++) {
+          const a = k * (Math.PI * 2 / 3) + 0.3;
+          addLine(items, proj, ctx, [Math.cos(a) * 0.78, -1.15, Math.sin(a) * 0.78], [Math.cos(a) * 0.32, 0.18, Math.sin(a) * 0.32], 'rgba(100,116,139,0.88)', 3.2, 0.35);
+        }
+        // Parabolic main reflector dish (segmented shell rings)
+        const rings = [0.24, 0.58, 0.96, 1.32];
+        const yDish = (r) => 0.14 + 0.38 * r * r;
+        const segs = 20;
+        for (let ri = 0; ri < rings.length - 1; ri++) {
+          const r0 = rings[ri], r1 = rings[ri + 1];
+          for (let s = 0; s < segs; s++) {
+            const a0 = (s / segs) * Math.PI * 2, a1 = ((s + 1) / segs) * Math.PI * 2;
+            const pts = [
+              [Math.cos(a0) * r0, yDish(r0), Math.sin(a0) * r0],
+              [Math.cos(a1) * r0, yDish(r0), Math.sin(a1) * r0],
+              [Math.cos(a1) * r1, yDish(r1), Math.sin(a1) * r1],
+              [Math.cos(a0) * r1, yDish(r1), Math.sin(a0) * r1],
+            ];
+            addShadedQuad(items, proj, ctx, pts, ALU_LIGHT, 'rgba(148,163,184,0.36)', 0.55, 0.20, 0.65, 1.15);
+          }
+        }
+        // Tripod struts + Cassegrain subreflector
+        const ySub = 1.28;
+        for (let k = 0; k < 3; k++) {
+          const a = k * (Math.PI * 2 / 3) + 0.5;
+          addLine(items, proj, ctx, [Math.cos(a) * 0.88, yDish(0.88), Math.sin(a) * 0.88], [0, ySub, 0], 'rgba(71,85,105,0.82)', 2.0, 0.08);
+        }
+        addCylY(items, proj, ctx, 0, ySub - 0.06, ySub + 0.03, 0, 0.24, 16, GOLD_PATCH, 'rgba(146,64,14,0.65)', 0.02, true);
+        // Internal gold quasi-optical BWG mirrors M1 -> M2 -> M3 -> M4 -> underground horn
+        const mPts = [[0, 0.16, 0], [0.22, -0.14, 0], [0.22, -0.52, 0], [0, -0.82, 0], [-0.28, -0.94, 0]];
+        for (let i = 0; i < mPts.length - 1; i++) {
+          const [mx, my, mz] = mPts[i];
+          addBox(items, proj, ctx, mx, my, mz, 0.18, 0.05, 0.16, GOLD_PATCH, 'rgba(146,64,14,0.7)', -0.05);
+        }
+        // Live animated quasi-optical microwave beam bouncing down the BWG tube!
+        if (e > 0.04) {
+          const rayPath = [[0, 1.85, 0], [0, ySub - 0.04, 0], ...mPts];
+          for (let i = 0; i < rayPath.length - 1; i++) {
+            addLine(items, proj, ctx, rayPath[i], rayPath[i + 1], `rgba(245, 158, 11, ${(0.86 * e).toFixed(2)})`, 2.6, -0.22);
+          }
+          const ph = (elapsed * 0.72) % 1;
+          const segIdx = Math.min(rayPath.length - 2, Math.floor(ph * (rayPath.length - 1)));
+          const localU = (ph * (rayPath.length - 1)) - segIdx;
+          const pA = rayPath[segIdx], pB = rayPath[segIdx + 1];
+          const px = pA[0] + (pB[0] - pA[0]) * localU;
+          const py = pA[1] + (pB[1] - pA[1]) * localU;
+          const pz = pA[2] + (pB[2] - pA[2]) * localU;
+          const q = proj(px, py, pz);
+          items.push({ z: q.z - 0.4, draw: () => drawSphere(ctx, q, 5.2, [245, 158, 11]) });
+          // Narrow deep-space pencil wavefronts leaving zenith
+          for (let k = 0; k < 3; k++) {
+            const f = (elapsed * 0.55 + k / 3) % 1;
+            const yW = 0.78 + f * 1.15;
+            const al = Math.sin(f * Math.PI) * 0.72 * e;
+            addLine(items, proj, ctx, [-0.55, yW, 0], [0.55, yW, 0], `rgba(14, 165, 233, ${al.toFixed(2)})`, 2.2, -0.25);
+          }
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.176 米尔斯十字架乘积干涉射电阵（Mills Cross）
+    // ════════════════════════════════════════════════════════════════════════
+    '176': {
+      yaw0: 0.62,
+      pitch0: -0.56,
       yawSwing: 0.22,
-      swingRate: 0.36,
+      swingRate: 0.30,
+      dist: 4.55,
+      hudColor: 'rgba(2, 132, 199, 0.94)',
+      hudText: ({ elapsed }) => `正交双扇形波束相乘 · 0°/180° 相位开关锁定 ${Math.sin(elapsed * 4) > 0 ? '同相 (+)' : '反相 (−)'} 铅笔交点`,
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.34, 0, 1.88, 1.88, 0.08);
+        const terrain = [208, 214, 196];
+        addBox(items, proj, ctx, 0, -0.22, 0, 3.15, 0.14, 3.15, terrain, 'rgba(100,116,139,0.35)', 0.95);
+        // Central phase-switch receiver hut
+        addBox(items, proj, ctx, 0, -0.02, 0, 0.32, 0.26, 0.32, ALU_LIGHT, 'rgba(71,85,105,0.55)', 0.22);
+        addBox(items, proj, ctx, 0, 0.14, 0, 0.36, 0.06, 0.36, [168, 76, 56], 'rgba(120,45,30,0.6)', 0.18);
+        // Orthogonal E-W and N-S dipole rows
+        for (let i = -6; i <= 6; i++) {
+          if (i === 0) continue;
+          const u = i * 0.22;
+          // E-W arm dipole + post
+          addLine(items, proj, ctx, [u, -0.14, 0], [u, 0.10, 0], 'rgba(133,96,58,0.88)', 2.0, 0.30);
+          addLine(items, proj, ctx, [u, 0.10, -0.11], [u, 0.10, 0.11], 'rgba(202,118,38,0.96)', 2.2, 0.26);
+          // N-S arm dipole + post
+          addLine(items, proj, ctx, [0, -0.14, u], [0, 0.10, u], 'rgba(133,96,58,0.88)', 2.0, 0.30);
+          addLine(items, proj, ctx, [-0.11, 0.10, u], [0.11, 0.10, u], 'rgba(202,118,38,0.96)', 2.2, 0.26);
+        }
+        // Two orthogonal translucent fan beams + central multiplicative pencil beam
+        if (e > 0.04) {
+          const pulse = 0.55 + 0.45 * Math.sin(elapsed * 2.4);
+          addQuad(items, proj, ctx, [[-1.32, 0.14, 0], [1.32, 0.14, 0], [1.48, 1.38, 0], [-1.48, 1.38, 0]],
+            `rgba(56, 189, 248, ${(0.16 * e).toFixed(2)})`, `rgba(56,189,248,${(0.45 * e).toFixed(2)})`, 1.0, -0.10);
+          addQuad(items, proj, ctx, [[0, 0.14, -1.32], [0, 0.14, 1.32], [0, 1.38, 1.48], [0, 1.38, -1.48]],
+            `rgba(20, 184, 166, ${(0.16 * e).toFixed(2)})`, `rgba(20,184,166,${(0.45 * e).toFixed(2)})`, 1.0, -0.10);
+          // Sharp multiplied pencil beam cylinder rising at center intersection
+          addCylY(items, proj, ctx, 0, 0.18, 1.62, 0, 0.12 + 0.03 * pulse, 14,
+            `rgba(2, 132, 199, ${(0.42 * e).toFixed(2)})`, `rgba(2,132,199,${(0.78 * e).toFixed(2)})`, -0.28, false);
+          for (let k = 0; k < 3; k++) {
+            const f = (elapsed * 0.65 + k / 3) % 1;
+            const yR = 0.28 + f * 1.32;
+            const al = Math.sin(f * Math.PI) * 0.85 * e;
+            const segs = 16;
+            for (let s = 0; s < segs; s++) {
+              const a0 = (s / segs) * Math.PI * 2, a1 = ((s + 1) / segs) * Math.PI * 2;
+              addLine(items, proj, ctx, [Math.cos(a0) * 0.18, yR, Math.sin(a0) * 0.18], [Math.cos(a1) * 0.18, yR, Math.sin(a1) * 0.18],
+                `rgba(14, 165, 233, ${al.toFixed(2)})`, 2.0, -0.35);
+            }
+          }
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.177 极低频地壳岩石接地偶极子（Project ELF, 76 Hz）
+    // ════════════════════════════════════════════════════════════════════════
+    '177': {
+      yaw0: 0.52,
+      pitch0: -0.36,
+      yawSwing: 0.22,
+      swingRate: 0.28,
+      dist: 4.50,
+      hudColor: 'rgba(14, 116, 144, 0.94)',
+      hudText: () => '76 Hz 花岗岩地盾接地偶极子 · 趋肤深度 δ ≈ 2 km 形成巨型地下磁环',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.92, 0, 1.85, 1.05, 0.08);
+        // Deep Laurentian Shield granite bedrock geological cutaway
+        addBox(items, proj, ctx, 0, -0.45, 0, 2.95, 0.86, 1.48, [96, 92, 88], 'rgba(41,37,36,0.6)', 0.72);
+        // Northern forest surface slab
+        addBox(items, proj, ctx, 0, 0.02, 0, 2.96, 0.08, 1.50, [172, 188, 152], 'rgba(100,116,90,0.45)', 0.56);
+        // Central ELF transmitter station
+        addBox(items, proj, ctx, 0, 0.15, 0, 0.34, 0.18, 0.24, ALU_LIGHT, 'rgba(71,85,105,0.6)', 0.22);
+        // Overhead wooden H-poles carrying the 22.5 km line
+        const pxList = [-1.18, -0.78, -0.38, 0.38, 0.78, 1.18];
+        for (const px of pxList) {
+          addLine(items, proj, ctx, [px, 0.06, 0], [px, 0.44, 0], 'rgba(133,96,58,0.92)', 2.8, 0.24);
+          addLine(items, proj, ctx, [px, 0.38, -0.14], [px, 0.38, 0.14], 'rgba(133,96,58,0.92)', 2.2, 0.24);
+        }
+        // Overhead copper cable
+        addLine(items, proj, ctx, [-1.18, 0.38, 0.08], [1.18, 0.38, 0.08], 'rgba(217,119,6,0.96)', 2.8, 0.14);
+        addLine(items, proj, ctx, [-1.18, 0.38, -0.08], [1.18, 0.38, -0.08], 'rgba(217,119,6,0.96)', 2.8, 0.14);
+        // Buried copper ground electrodes at both ends
+        for (const gx of [-1.18, 1.18]) {
+          addLine(items, proj, ctx, [gx, 0.38, 0.08], [gx, -0.18, 0.75], 'rgba(217,119,6,0.95)', 2.8, -0.12);
+          addLine(items, proj, ctx, [gx - 0.16, -0.14, 0.75], [gx + 0.16, -0.14, 0.75], 'rgba(245,158,11,0.98)', 3.2, -0.14);
+        }
+        // Live animated subterranean return current loop flowing deep through granite + ELF waves!
+        if (e > 0.04) {
+          const pts = [];
+          for (let i = 0; i <= 24; i++) {
+            const u = i / 24;
+            const x = -1.18 + u * 2.36;
+            const y = -0.14 - Math.sin(u * Math.PI) * 0.56;
+            pts.push([x, y, 0.76]);
+          }
+          for (let i = 0; i < pts.length - 1; i++) {
+            addLine(items, proj, ctx, pts[i], pts[i + 1], `rgba(56, 189, 248, ${(0.90 * e).toFixed(2)})`, 3.0, -0.26);
+          }
+          // Animated current pulse beads circulating along overhead wire -> deep granite return
+          for (let k = 0; k < 4; k++) {
+            const ph = (elapsed * 0.45 + k / 4) % 1;
+            let bx, by, bz;
+            if (ph < 0.5) {
+              const u = ph * 2;
+              bx = -1.18 + u * 2.36; by = 0.38; bz = 0.08;
+            } else {
+              const u = 1 - (ph - 0.5) * 2;
+              bx = -1.18 + u * 2.36; by = -0.14 - Math.sin(u * Math.PI) * 0.56; bz = 0.76;
+            }
+            const q = proj(bx, by, bz);
+            items.push({ z: q.z - 0.38, draw: () => drawSphere(ctx, q, 4.4, [56, 189, 248]) });
+          }
+          // Expanding 76 Hz ELF wavefront arcs into ionosphere
+          for (let k = 0; k < 2; k++) {
+            const f = (elapsed * 0.40 + k / 2) % 1;
+            const r = 0.38 + f * 0.95;
+            const al = Math.sin(f * Math.PI) * 0.65 * e;
+            for (let s = 0; s < 14; s++) {
+              const a0 = -Math.PI * 0.4 + (s / 14) * Math.PI * 0.8;
+              const a1 = -Math.PI * 0.4 + ((s + 1) / 14) * Math.PI * 0.8;
+              addLine(items, proj, ctx, [Math.sin(a0) * r, 0.45 + Math.cos(a0) * r * 0.6, 0], [Math.sin(a1) * r, 0.45 + Math.cos(a1) * r * 0.6, 0],
+                `rgba(14, 165, 233, ${al.toFixed(2)})`, 2.0, -0.30);
+            }
+          }
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.178 飞机尾翼切口机身激励短波天线（Aircraft HF Tail Notch）
+    // ════════════════════════════════════════════════════════════════════════
+    '178': {
+      yaw0: 0.42,
+      pitch0: -0.24,
+      yawSwing: 0.24,
+      swingRate: 0.30,
+      dist: 4.50,
+      hudColor: 'rgba(185, 28, 28, 0.94)',
+      hudText: () => '2–30 MHz 尾翼前缘介电切口激励 · 整架金属机身化作零风阻半波短波天线',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.78, 0, 1.85, 0.72, 0.08);
+        // Cylindrical metallic jet fuselage barrel
+        addCylX(items, proj, ctx, -1.35, 1.05, -0.35, 0, 0.28, 16, ALU_LIGHT, 'rgba(100,116,139,0.45)', 0.30, true);
+        // Tail cone tapering aft
+        addCylX(items, proj, ctx, 1.05, 1.48, -0.32, 0, 0.16, 12, ALU, 'rgba(100,116,139,0.45)', 0.32, true);
+        // Horizontal stabilizers
+        addQuad(items, proj, ctx, [[0.82, -0.34, 0.18], [1.32, -0.34, 0.88], [1.46, -0.34, 0.82], [1.22, -0.34, 0.16]], ALU_LIGHT, 'rgba(71,85,105,0.55)', 1.0, 0.28);
+        addQuad(items, proj, ctx, [[0.82, -0.34, -0.18], [1.32, -0.34, -0.88], [1.46, -0.34, -0.82], [1.22, -0.34, -0.16]], ALU, 'rgba(71,85,105,0.55)', 1.0, 0.34);
+        // Vertical stabilizer metallic fin
+        addShadedQuad(items, proj, ctx, [[0.08, -0.08, 0], [0.76, 1.15, 0], [1.18, 1.15, 0], [1.05, -0.10, 0]], ALU_LIGHT, 'rgba(71,85,105,0.68)', 1.3, 0.18);
+        // Translucent amber fiberglass leading-edge dielectric notch cutaway
+        addQuad(items, proj, ctx, [[0.10, -0.06, 0.03], [0.58, 0.82, 0.03], [0.74, 0.74, 0.03], [0.32, -0.06, 0.03]],
+          'rgba(253, 230, 138, 0.86)', 'rgba(180, 83, 9, 0.88)', 1.6, 0.05);
+        // Internal red copper shunt exciter bar + HF ATU box at fin root
+        addBox(items, proj, ctx, 0.56, 0.04, 0.04, 0.28, 0.16, 0.12, [30, 64, 175], 'rgba(15,23,42,0.75)', 0.02);
+        addLine(items, proj, ctx, [0.42, 0.04, 0.05], [0.64, 0.62, 0.05], 'rgba(220, 38, 38, 0.98)', 4.2, -0.05);
+        addLine(items, proj, ctx, [0.64, 0.62, 0.05], [0.74, 0.56, 0.05], 'rgba(220, 38, 38, 0.98)', 4.2, -0.05);
+        // Live animated induced HF airframe RF current pulses & skywave radiation
+        if (e > 0.04) {
+          for (let k = 0; k < 4; k++) {
+            const f = (elapsed * 0.75 + k / 4) % 1;
+            const xCur = 0.25 - f * 1.55;
+            const q = proj(xCur, -0.06, 0.06);
+            items.push({ z: q.z - 0.35, draw: () => drawSphere(ctx, q, 4.0, [239, 68, 68]) });
+          }
+          addArrow3D(items, proj, ctx, [0.16, -0.05, 0.08], [-1.18, -0.05, 0.08], `rgba(239, 68, 68, ${(0.84 * e).toFixed(2)})`, 2.2, 6.0, -0.18);
+          for (let k = 0; k < 3; k++) {
+            const f = (elapsed * 0.55 + k / 3) % 1;
+            const r = 0.42 + f * 1.05;
+            const al = Math.sin(f * Math.PI) * 0.68 * e;
+            for (let s = 0; s < 14; s++) {
+              const a0 = -Math.PI * 0.35 + (s / 14) * Math.PI * 0.70;
+              const a1 = -Math.PI * 0.35 + ((s + 1) / 14) * Math.PI * 0.70;
+              addLine(items, proj, ctx, [Math.sin(a0) * r, 0.25 + Math.cos(a0) * r * 0.7, 0], [Math.sin(a1) * r, 0.25 + Math.cos(a1) * r * 0.7, 0],
+                `rgba(14, 165, 233, ${al.toFixed(2)})`, 2.0, -0.28);
+            }
+          }
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.179 单通道电控寄生阵（ESPAR 智能八木）
+    // ════════════════════════════════════════════════════════════════════════
+    '179': {
+      yaw0: 0.44,
+      pitch0: -0.52,
+      yawSwing: 0.18,
+      swingRate: 0.28,
       dist: 4.15,
       hudColor: 'rgba(15, 118, 110, 0.94)',
       hudText: ({ elapsed }) => {
-        const u = 0.5 + 0.42 * Math.sin(elapsed * 0.95);
-        const posLam = (u * 1.6).toFixed(2);
-        return `EGaIn 流体端口追踪 · x = ${posLam}λ · 锁定空间衰落波峰`;
+        const deg = Math.round((((elapsed * 0.85) * 180 / Math.PI) % 360 + 360) % 360);
+        return `单通道 ESPAR 寄生变容扫描 · 方位 ${deg}° · 红=感性反射 / 青=容性引向`;
       },
-      render({ ctx, proj, items, elapsed, wt, enter }) {
+      render({ ctx, proj, items, elapsed, enter }) {
         const e = enter == null ? 1 : enter;
-        drawShadow(ctx, proj, 0, -0.34, 0, 1.82, 1.08, 0.08);
-
-        const yPcb = -0.14;
-        const rogersGreen = [42, 92, 74];
-        const rogersSide = [28, 64, 52];
-        // 1. Rogers microwave PCB substrate + copper ground plane + left gold SMA connector
-        addBox(items, proj, ctx, -0.12, yPcb - 0.04, 0, 2.30, 0.08, 1.18, rogersGreen, 'rgba(15,41,34,0.55)', 1.50);
-        addBox(items, proj, ctx, -1.33, yPcb - 0.02, 0, 0.16, 0.14, 0.18, BRASS_RAW, 'rgba(113,63,18,0.68)', 1.20);
-        addCylX(items, proj, ctx, -1.56, -1.39, yPcb - 0.02, 0, 0.068, 12, GOLD_PATCH, 'rgba(113,63,18,0.68)', 1.10, true);
-        // Microstrip capacitive coupling line running under PDMS channel
-        addLine(items, proj, ctx, [-1.25, yPcb + 0.006, 0], [0.58, yPcb + 0.006, 0], 'rgba(217, 152, 68, 0.95)', 3.2, 0.95);
-
-        // 2. Right silver piezo micro-pump cylinder + silicone supply tube
-        addCylY(items, proj, ctx, 1.24, yPcb - 0.02, yPcb + 0.36, 0, 0.24, 18, ALU_LIGHT, 'rgba(71,85,105,0.55)', 0.55, true);
-        addCylY(items, proj, ctx, 1.24, yPcb + 0.36, yPcb + 0.43, 0, 0.16, 14, ALU, 'rgba(71,85,105,0.50)', 0.48, true);
-        addLine(items, proj, ctx, [1.02, yPcb + 0.18, -0.14], [0.76, yPcb + 0.14, -0.22], 'rgba(148,163,184,0.88)', 3.0, 0.38);
-        addLine(items, proj, ctx, [1.02, yPcb + 0.18, 0.14], [0.76, yPcb + 0.14, 0.22], 'rgba(148,163,184,0.88)', 3.0, 0.38);
-
-        // 3. Crystal-clear translucent PDMS microfluidic block
-        const bx0 = -0.94, bx1 = 0.78, by0 = yPcb + 0.01, by1 = yPcb + 0.28, bz = 0.44;
-        addBox(items, proj, ctx, (bx0 + bx1) * 0.5, (by0 + by1) * 0.5, 0, bx1 - bx0, by1 - by0, bz * 2,
-          'rgba(226, 240, 250, 0.34)', 'rgba(100, 145, 180, 0.52)', 0.10);
-
-        // 4. U-shaped empty microfluidic capillary channel + animated gleaming silver EGaIn liquid metal slug!
-        const chY = yPcb + 0.14;
-        const pathPts = [];
-        for (let i = 0; i <= 14; i++) pathPts.push([0.72 - (i / 14) * 1.46, chY, -0.22]);
-        for (let i = 1; i <= 8; i++) {
-          const a = -Math.PI * 0.5 - (i / 8) * Math.PI;
-          pathPts.push([-0.74 + Math.cos(a) * 0.14, chY, Math.sin(a) * 0.22]);
+        drawShadow(ctx, proj, 0, -0.44, 0, 1.55, 1.55, 0.08);
+        const yGnd = -0.26;
+        // Circular green FR-4 / aluminum ground plane disc
+        addCylY(items, proj, ctx, 0, yGnd - 0.08, yGnd, 0, 1.38, 28, PCB_DARK, 'rgba(15,41,34,0.6)', 0.65, true);
+        addCylY(items, proj, ctx, 0, yGnd - 0.11, yGnd - 0.08, 0, 1.40, 28, ALU_LIGHT, 'rgba(100,116,139,0.5)', 0.72, false);
+        // Central active brass monopole + SMA connector collar
+        addCylY(items, proj, ctx, 0, yGnd, yGnd + 0.14, 0, 0.10, 12, GOLD_PATCH, 'rgba(120,53,15,0.65)', 0.15, true);
+        addCylY(items, proj, ctx, 0, yGnd + 0.14, yGnd + 0.96, 0, 0.042, 10, BRASS_RAW, 'rgba(120,53,15,0.6)', 0.10, true);
+        // 6 parasitic monopoles arranged at radius 0.68 with dynamic varactor bias state!
+        const beamPhi = elapsed * 0.85;
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const px = Math.cos(a) * 0.68, pz = Math.sin(a) * 0.68;
+          const align = Math.cos(a - beamPhi); // +1 = director (teal), -1 = reflector (red)
+          const collarCol = align > 0.35 ? [13, 148, 136] : align < -0.35 ? [220, 38, 38] : [100, 116, 139];
+          addCylY(items, proj, ctx, px, yGnd, yGnd + 0.10, pz, 0.072, 10, collarCol, 'rgba(15,23,42,0.6)', 0.16, true);
+          addCylY(items, proj, ctx, px, yGnd + 0.10, yGnd + 0.92, pz, 0.036, 10, BRASS_RAW, 'rgba(120,53,15,0.55)', 0.12, true);
+          addLine(items, proj, ctx, [0, yGnd + 0.01, 0], [px, yGnd + 0.01, pz], 'rgba(22,163,74,0.45)', 1.2, 0.45);
         }
-        for (let i = 1; i <= 14; i++) pathPts.push([-0.74 + (i / 14) * 1.46, chY, 0.22]);
-
-        // Subtle glass channel outline
-        for (let i = 0; i < pathPts.length - 1; i++) {
-          addLine(items, proj, ctx, pathPts[i], pathPts[i + 1], 'rgba(148, 163, 184, 0.45)', 5.2, 0.02);
-        }
-
-        // Sliding liquid-metal radiator segment smoothly tracking fading peak
-        const frac = 0.5 + 0.36 * Math.sin(elapsed * 0.95);
-        const startIdx = Math.max(0, Math.min(pathPts.length - 10, Math.floor(frac * (pathPts.length - 10))));
-        const endIdx = Math.min(pathPts.length - 1, startIdx + 9);
-        for (let i = startIdx; i < endIdx; i++) {
-          addLine(items, proj, ctx, pathPts[i], pathPts[i + 1], 'rgba(226, 232, 240, 0.98)', 6.6, -0.06);
-          addLine(items, proj, ctx, pathPts[i], pathPts[i + 1], 'rgba(15, 118, 110, 0.52)', 2.4, -0.08);
-        }
-
-        // 5. Spatial fading envelope wave above the channel + radiation arcs centered on active liquid-metal port!
+        // Live 360-degree electronically steered directional beam lobe
         if (e > 0.04) {
-          const midPt = pathPts[Math.floor((startIdx + endIdx) * 0.5)];
-          // Fading standing-wave signal envelope along x
-          const envPts = [];
-          for (let i = 0; i <= 24; i++) {
-            const u = i / 24;
-            const x = -0.84 + u * 1.60;
-            const peakX = midPt[0];
-            const amp = 0.20 + 0.36 * Math.exp(-Math.pow((x - peakX) / 0.34, 2)) + 0.08 * Math.sin(u * 12 + elapsed * 1.5);
-            envPts.push([x, by1 + 0.16 + amp * e, 0]);
-          }
-          for (let i = 0; i < envPts.length - 1; i++) {
-            addLine(items, proj, ctx, envPts[i], envPts[i + 1], `rgba(14, 165, 233, ${(0.72 * e).toFixed(2)})`, 1.8, -0.25);
-          }
-
-          // Expanding RF radiation arcs from active liquid metal radiator
+          const bx = Math.cos(beamPhi), bz = Math.sin(beamPhi);
+          addArrow3D(items, proj, ctx, [0, yGnd + 0.56, 0], [bx * 1.55, yGnd + 0.56, bz * 1.55], `rgba(13, 148, 136, ${(0.92 * e).toFixed(2)})`, 2.6, 7.5, -0.25);
           for (let k = 0; k < 3; k++) {
-            const f = (elapsed * 0.62 + k / 3) % 1;
-            const r = 0.16 + f * 0.72;
-            const alpha = Math.sin(f * Math.PI) * 0.76 * e;
-            const segs = 16;
-            for (let s = 0; s < segs; s++) {
-              const a0 = -Math.PI * 0.35 + (s / segs) * Math.PI * 0.70;
-              const a1 = -Math.PI * 0.35 + ((s + 1) / segs) * Math.PI * 0.70;
-              addLine(items, proj, ctx,
-                [midPt[0] + Math.sin(a0) * r, by1 + Math.cos(a0) * r, midPt[2]],
-                [midPt[0] + Math.sin(a1) * r, by1 + Math.cos(a1) * r, midPt[2]],
-                `rgba(13, 148, 136, ${alpha.toFixed(2)})`, 2.0, -0.38);
+            const f = (elapsed * 0.72 + k / 3) % 1;
+            const r = 0.45 + f * 1.15;
+            const al = Math.sin(f * Math.PI) * 0.80 * e;
+            for (let s = 0; s < 10; s++) {
+              const a0 = beamPhi - 0.52 + (s / 10) * 1.04;
+              const a1 = beamPhi - 0.52 + ((s + 1) / 10) * 1.04;
+              addLine(items, proj, ctx, [Math.cos(a0) * r, yGnd + 0.56, Math.sin(a0) * r], [Math.cos(a1) * r, yGnd + 0.56, Math.sin(a1) * r],
+                `rgba(13, 148, 136, ${al.toFixed(2)})`, 2.2, -0.32);
             }
           }
         }
       },
     },
 
-    // ════════════════════════════════════════════════════════════════════════
-    // Paradigm 15: 卫星定位可移动天线 — NO.176 卫星定位可移动合成孔径天线
-    //   双轴精密丝杠带动圆极化陶瓷卫星贴片在 XY 平面移动合成大口径，显著压缩定位误差椭圆！
-    // ════════════════════════════════════════════════════════════════════════
-    '176': {
-      yaw0: 0.52,
-      pitch0: -0.56,
-      yawSwing: 0.22,
-      swingRate: 0.34,
-      dist: 4.35,
-      hudColor: 'rgba(15, 118, 110, 0.94)',
-      hudText: ({ elapsed }) => {
-        const gainPct = Math.round(35 + 48 * (0.5 + 0.5 * Math.sin(elapsed * 0.7)));
-        return `XY 合成孔径移动 · 多径抑制 & CRB 误差压缩 −${gainPct}%`;
-      },
-      render({ ctx, proj, items, elapsed, wt, enter }) {
-        const e = enter == null ? 1 : enter;
-        drawShadow(ctx, proj, 0, -0.44, 0, 1.78, 1.38, 0.08);
-
-        const yBase = -0.30;
-        // 1. Machined silver anodized aluminum baseplate + XY rails + stepper motors
-        addBox(items, proj, ctx, 0, yBase - 0.05, 0, 2.24, 0.10, 2.04, ALU_LIGHT, 'rgba(71,85,105,0.48)', 1.70);
-        // X-axis twin guide rails & lead screw
-        for (const rz of [-0.72, 0.72]) {
-          addCylX(items, proj, ctx, -0.96, 0.96, yBase + 0.08, rz, 0.042, 10, ALU, 'rgba(51,65,85,0.45)', 1.25, false);
-        }
-        addCylX(items, proj, ctx, -1.04, 0.98, yBase + 0.08, 0, 0.036, 10, BRASS_RAW, 'rgba(113,63,18,0.48)', 1.20, false);
-        // X-axis stepper motor block on left
-        addBox(items, proj, ctx, -1.24, yBase + 0.12, 0, 0.34, 0.32, 0.36, MOTOR_BLK, 'rgba(15,23,42,0.58)', 1.15);
-
-        // Animated XY synthetic-aperture scan motion (smooth figure-8 / Lissajous scan)
-        const mx = 0.58 * Math.sin(elapsed * 0.85) * e;
-        const mz = 0.48 * Math.sin(elapsed * 1.70) * e;
-
-        // 2. Moving Y-bridge gantry + Y lead screw + Y stepper motor
-        addBox(items, proj, ctx, mx, yBase + 0.16, 0, 0.24, 0.12, 1.74, ALU, 'rgba(51,65,85,0.52)', 0.72);
-        addBox(items, proj, ctx, mx, yBase + 0.20, -1.02, 0.28, 0.26, 0.28, MOTOR_BLK, 'rgba(15,23,42,0.58)', 0.65);
-
-        // 3. Sliding black carriage + beige/silver ceramic L-band GNSS circularly-polarized patch!
-        const yPatch = yBase + 0.32;
-        addBox(items, proj, ctx, mx, yPatch - 0.05, mz, 0.52, 0.10, 0.52, BLACK_ANO, 'rgba(15,23,42,0.55)', 0.28);
-        // Ceramic dielectric substrate (warm beige)
-        addBox(items, proj, ctx, mx, yPatch + 0.04, mz, 0.44, 0.08, 0.44, [232, 224, 198], 'rgba(148,136,110,0.58)', 0.14);
-        // Silver-plated truncated-corner circular-polarization patch top
-        addShadedQuad(items, proj, ctx, [
-          [mx - 0.17, yPatch + 0.085, mz - 0.17],
-          [mx + 0.17, yPatch + 0.085, mz - 0.17],
-          [mx + 0.17, yPatch + 0.085, mz + 0.17],
-          [mx - 0.17, yPatch + 0.085, mz + 0.17],
-        ], [216, 224, 232], 'rgba(71,85,105,0.58)', 0.9, 0.05, 0.75, 1.15);
-
-        // 4. Synthetic aperture trail + incoming satellite plane wavefronts + shrinking CRB error ellipse!
-        if (e > 0.04) {
-          // Dotted synthetic-aperture trajectory trace
-          const nTr = 36;
-          for (let i = 0; i < nTr; i++) {
-            const t0 = (i / nTr) * Math.PI * 2;
-            const t1 = ((i + 1) / nTr) * Math.PI * 2;
-            addLine(items, proj, ctx,
-              [0.58 * Math.sin(t0), yPatch + 0.09, 0.48 * Math.sin(2 * t0)],
-              [0.58 * Math.sin(t1), yPatch + 0.09, 0.48 * Math.sin(2 * t1)],
-              `rgba(245, 158, 11, ${(0.56 * e).toFixed(2)})`, 1.4, -0.05, [3, 3]);
-          }
-
-          // Incoming GNSS / LEO satellite wavefront rings from upper sky
-          for (let k = 0; k < 3; k++) {
-            const f = (elapsed * 0.55 + k / 3) % 1;
-            const yWave = yPatch + 1.18 - f * 0.92;
-            const rW = 0.58 - f * 0.24;
-            const alpha = Math.sin(f * Math.PI) * 0.65 * e;
-            for (let s = 0; s < 20; s++) {
-              const a0 = (s / 20) * Math.PI * 2, a1 = ((s + 1) / 20) * Math.PI * 2;
-              addLine(items, proj, ctx,
-                [mx * 0.5 + Math.cos(a0) * rW, yWave, mz * 0.5 + Math.sin(a0) * rW],
-                [mx * 0.5 + Math.cos(a1) * rW, yWave, mz * 0.5 + Math.sin(a1) * rW],
-                `rgba(14, 165, 233, ${alpha.toFixed(2)})`, 1.6, -0.35);
-            }
-          }
-
-          // Dual satellite sightline rays converging onto the moving ceramic patch
-          addArrow3D(items, proj, ctx, [-0.88, yPatch + 1.24, -0.42], [mx, yPatch + 0.14, mz],
-            `rgba(13, 148, 136, ${(0.88 * e).toFixed(2)})`, 2.0, 6.0, -0.45);
-          addArrow3D(items, proj, ctx, [0.92, yPatch + 1.18, 0.36], [mx, yPatch + 0.14, mz],
-            `rgba(2, 132, 199, ${(0.84 * e).toFixed(2)})`, 2.0, 6.0, -0.45);
-        }
-      },
-    },
-
-    // ════════════════════════════════════════════════════════════════════════
-    // Paradigm 16: 共形电子皮肤 — NO.177 共形电子皮肤无线传感天线 (e-Skin)
-    //   超薄半透明弹性体薄膜与四象限蛇形金丝线圈贴合弯曲腕部曲面，在形变中维持稳定无线耦合！
-    // ════════════════════════════════════════════════════════════════════════
-    '177': {
-      yaw0: 0.44,
-      pitch0: -0.50,
-      yawSwing: 0.24,
-      swingRate: 0.36,
-      dist: 4.10,
-      hudColor: 'rgba(180, 83, 9, 0.94)',
-      hudText: ({ elapsed }) => {
-        const strain = Math.round(14 + 12 * Math.sin(elapsed * 1.1));
-        return `共形电子皮肤 · 蛇形金丝应变 ε = ${strain}% · 13.56 MHz / 2.4 GHz`;
-      },
-      render({ ctx, proj, items, elapsed, wt, enter }) {
-        const e = enter == null ? 1 : enter;
-        drawShadow(ctx, proj, 0, -0.62, 0, 1.72, 1.06, 0.08);
-
-        // Gentle breathing / wrist-flex radius modulation
-        const flex = 1 + 0.045 * Math.sin(elapsed * 1.1) * e;
-        const R = 0.62 * flex;
-        const yAxis = -0.34;
-        const skinRgb = [238, 224, 210];
-
-        // 1. Curved warm-ivory cylindrical wrist/forearm phantom along X axis
-        addCylX(items, proj, ctx, -1.26, 1.26, yAxis, 0, R, 26, skinRgb, 'rgba(180,156,136,0.34)', 0.55, true);
-
-        // 2. Ultra-thin translucent conformal elastomer membrane draped across top half of cylinder
-        const rMem = R + 0.018;
-        const nxM = 8, naM = 12;
-        for (let ix = 0; ix < nxM; ix++) {
-          const x0 = -0.78 + (ix / nxM) * 1.56;
-          const x1 = -0.78 + ((ix + 1) / nxM) * 1.56;
-          for (let ia = 0; ia < naM; ia++) {
-            const a0 = -0.82 + (ia / naM) * 1.64;
-            const a1 = -0.82 + ((ia + 1) / naM) * 1.64;
-            addQuad(items, proj, ctx, [
-              [x0, yAxis + Math.cos(a0) * rMem, Math.sin(a0) * rMem],
-              [x1, yAxis + Math.cos(a0) * rMem, Math.sin(a0) * rMem],
-              [x1, yAxis + Math.cos(a1) * rMem, Math.sin(a1) * rMem],
-              [x0, yAxis + Math.cos(a1) * rMem, Math.sin(a1) * rMem],
-            ], 'rgba(255, 252, 245, 0.42)', 'rgba(203, 213, 225, 0.22)', 0.5, 0.10);
-          }
-        }
-
-        // 3. Four-quadrant conformal gold serpentine filamentary mesh coils wrapping the cylinder!
-        const rTrace = R + 0.028;
-        const goldStroke = 'rgba(217, 152, 26, 0.96)';
-        for (const sx of [-1, 1]) {
-          for (const sa of [-1, 1]) {
-            const pts = [];
-            const turns = 18;
-            for (let k = 0; k <= turns; k++) {
-              const u = k / turns;
-              const baseX = sx * (0.14 + u * 0.54);
-              const baseA = sa * (0.12 + u * 0.54);
-              // Serpentine meander wave along local tangent
-              const wig = 0.048 * Math.sin(u * Math.PI * 10);
-              const px = baseX + wig * 0.85;
-              const pa = baseA + wig * 1.05;
-              pts.push([px, yAxis + Math.cos(pa) * rTrace, Math.sin(pa) * rTrace]);
-            }
-            for (let k = 0; k < pts.length - 1; k++) {
-              addLine(items, proj, ctx, pts[k], pts[k + 1], goldStroke, 2.2, -0.08);
-            }
-          }
-        }
-        // Perimeter gold serpentine loop frame
-        for (let i = 0; i < 32; i++) {
-          const u0 = i / 32, u1 = (i + 1) / 32;
-          const x0 = -0.68 + u0 * 1.36, x1 = -0.68 + u1 * 1.36;
-          for (const aRim of [-0.68, 0.68]) {
-            const w0 = 0.028 * Math.sin(u0 * Math.PI * 18);
-            const w1 = 0.028 * Math.sin(u1 * Math.PI * 18);
-            addLine(items, proj, ctx,
-              [x0, yAxis + Math.cos(aRim + w0) * rTrace, Math.sin(aRim + w0) * rTrace],
-              [x1, yAxis + Math.cos(aRim + w1) * rTrace, Math.sin(aRim + w1) * rTrace],
-              goldStroke, 1.9, -0.10);
-          }
-        }
-
-        // Central bare-die BLE/NFC silicon chip
-        addBox(items, proj, ctx, 0, yAxis + rTrace + 0.015, 0, 0.16, 0.04, 0.16, [30, 41, 59], 'rgba(217,152,26,0.85)', -0.18);
-
-        // 4. Conformal NFC / BLE wireless telemetry arcs rising from the e-Skin chip!
-        if (e > 0.04) {
-          for (let k = 0; k < 3; k++) {
-            const f = (elapsed * 0.65 + k / 3) % 1;
-            const rArc = 0.20 + f * 0.78;
-            const alpha = Math.sin(f * Math.PI) * 0.78 * e;
-            const segs = 20;
-            for (let s = 0; s < segs; s++) {
-              const th0 = -Math.PI * 0.36 + (s / segs) * Math.PI * 0.72;
-              const th1 = -Math.PI * 0.36 + ((s + 1) / segs) * Math.PI * 0.72;
-              addLine(items, proj, ctx,
-                [Math.sin(th0) * rArc, yAxis + rTrace + Math.cos(th0) * rArc * 0.85, 0],
-                [Math.sin(th1) * rArc, yAxis + rTrace + Math.cos(th1) * rArc * 0.85, 0],
-                `rgba(13, 148, 136, ${alpha.toFixed(2)})`, 2.0, -0.38);
-            }
-          }
-        }
-      },
-    },
-
-    // ════════════════════════════════════════════════════════════════════════
-    // Paradigm 17: 流体连续口径 — NO.178 流体连续口径表面天线 (Fluid CAPA)
-    //   1:1 对应实物：CNC 铝壳密封腔 + 黑橡胶 O 型圈 + 透明光学视窗 + 双侧微泵硅胶流管 + 真实液态金属 (EGaIn) 连续流体变形口径 + 全息波束！
-    // ════════════════════════════════════════════════════════════════════════
-    '178': {
-      yaw0: 0.62,
-      pitch0: -0.58,
-      yawSwing: 0.14,
-      swingRate: 0.32,
-      dist: 5.35,
-      offsetY: -0.05,
-      hudColor: 'rgba(15, 118, 110, 0.94)',
-      hudText: ({ elapsed, deg }) => {
-        const flow = Math.round(50 + 38 * Math.sin(elapsed * 0.95));
-        return `EGaIn 液态金属连续口径 J(r) · 微泵液形调控 ${flow}% · ωt = ${deg}°`;
-      },
-      render({ ctx, proj, items, elapsed, wt, enter }) {
-        const e = enter == null ? 1 : enter;
-        drawShadow(ctx, proj, -0.04, -0.40, -0.04, 2.08, 1.62, 0.08);
-
-        const yFrame = -0.14;
-        const S = 1.88;
-        const hS = S * 0.5;
-        const inner = S * 0.78;
-        const hIn = inner * 0.5;
-        const rimW = (S - inner) * 0.5;
-
-        // Local Z-axis cylinder helper for front-right stainless fluidic bulkhead fittings
-        const addCylZ = (cx, cy, z0, z1, r, nt, rgb, stroke, zBias) => {
-          for (let i = 0; i < nt; i++) {
-            const a0 = (i / nt) * Math.PI * 2;
-            const a1 = ((i + 1) / nt) * Math.PI * 2;
-            addShadedQuad(items, proj, ctx, [
-              [cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, z0],
-              [cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, z1],
-              [cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, z1],
-              [cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, z0],
-            ], rgb, stroke, 0.45, zBias, 0.50, 1.18);
-          }
-          const cap = [];
-          for (let i = 0; i < nt; i++) {
-            const a = (i / nt) * Math.PI * 2;
-            cap.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z1]);
-          }
-          addShadedQuad(items, proj, ctx, cap, rgb, stroke, 0.55, zBias - 0.01);
-        };
-
-        // Helper for realistic curved translucent silicone micro-tubing with live EGaIn liquid-metal flow
-        const addFluidTube = (p0, p1, p2, p3, phaseShift) => {
-          const segs = 18;
-          const pts = [];
-          for (let i = 0; i <= segs; i++) {
-            const t = i / segs;
-            const mt = 1 - t;
-            const x = mt * mt * mt * p0[0] + 3 * mt * mt * t * p1[0] + 3 * mt * t * t * p2[0] + t * t * t * p3[0];
-            const y = mt * mt * mt * p0[1] + 3 * mt * mt * t * p1[1] + 3 * mt * t * t * p2[1] + t * t * t * p3[1];
-            const z = mt * mt * mt * p0[2] + 3 * mt * mt * t * p1[2] + 3 * mt * t * t * p2[2] + t * t * t * p3[2];
-            pts.push([x, y, z]);
-          }
-          for (let i = 0; i < segs; i++) {
-            const u = (i + 0.5) / segs;
-            const pulse = 0.5 + 0.5 * Math.sin(u * 10 - elapsed * 2.8 + phaseShift);
-            addLine(items, proj, ctx, pts[i], pts[i + 1], 'rgba(148, 163, 184, 0.62)', 6.2, 0.42);
-            const lum = Math.round(196 + 44 * pulse);
-            addLine(items, proj, ctx, pts[i], pts[i + 1], `rgba(${lum}, ${lum + 6}, ${Math.min(255, lum + 12)}, 0.90)`, 3.6, 0.36);
-            addLine(items, proj, ctx,
-              [pts[i][0], pts[i][1] + 0.016, pts[i][2]],
-              [pts[i + 1][0], pts[i + 1][1] + 0.016, pts[i + 1][2]],
-              'rgba(255, 255, 255, 0.78)', 1.15, 0.32);
-          }
-        };
-
-        // 1. Stepped CNC brushed-aluminum mounting baseplate + main square chamber housing
-        addBox(items, proj, ctx, 0, yFrame - 0.16, 0, S + 0.14, 0.06, S + 0.14, ALU, 'rgba(71,85,105,0.48)', 2.15);
-        addBox(items, proj, ctx, 0, yFrame - 0.05, 0, S, 0.20, S, ALU_LIGHT, 'rgba(71,85,105,0.48)', 1.85);
-
-        // Raised perimeter clamping bezel walls framing the recessed optical cavity
-        const yRim = yFrame + 0.07;
-        addBox(items, proj, ctx, -hS + rimW * 0.5, yRim, 0, rimW, 0.06, S, ALU_LIGHT, 'rgba(71,85,105,0.45)', 0.95);
-        addBox(items, proj, ctx, hS - rimW * 0.5, yRim, 0, rimW, 0.06, S, ALU_LIGHT, 'rgba(71,85,105,0.45)', 0.95);
-        addBox(items, proj, ctx, 0, yRim, -hS + rimW * 0.5, inner, 0.06, rimW, ALU_LIGHT, 'rgba(71,85,105,0.45)', 0.95);
-        addBox(items, proj, ctx, 0, yRim, hS - rimW * 0.5, inner, 0.06, rimW, ALU_LIGHT, 'rgba(71,85,105,0.45)', 0.95);
-
-        // 12 stainless socket-head clamping screws along the aluminum top flange
-        const boltSpan = hS - rimW * 0.45;
-        const boltCoords = [
-          [-boltSpan, -boltSpan], [0, -boltSpan], [boltSpan, -boltSpan],
-          [-boltSpan, boltSpan], [0, boltSpan], [boltSpan, boltSpan],
-          [-boltSpan, -0.34], [-boltSpan, 0.34],
-          [boltSpan, -0.34], [boltSpan, 0.34],
-          [-0.36, -boltSpan], [0.36, -boltSpan],
-        ];
-        for (const [bx, bz] of boltCoords) {
-          const bp = proj(bx, yRim + 0.036, bz);
-          items.push({ z: bp.z + 0.60, draw: () => drawSphere(ctx, bp, 0.025 * bp.s, ALU_DARK) });
-        }
-
-        // 2. Recessed dark-slate RF coupling substrate + matte-black rubber O-ring perimeter gasket
-        const ySub = yFrame + 0.045;
-        addShadedQuad(items, proj, ctx, [
-          [-hIn, ySub, -hIn], [hIn, ySub, -hIn], [hIn, ySub, hIn], [-hIn, ySub, hIn],
-        ], [62, 78, 94], 'rgba(30,41,59,0.65)', 1.0, 1.35, 0.72, 1.05);
-
-        // Continuous matte-black O-ring seal seated right around the inner cavity perimeter
-        const rO = hIn + 0.024;
-        const oPts = [[-rO, yRim + 0.028, -rO], [rO, yRim + 0.028, -rO], [rO, yRim + 0.028, rO], [-rO, yRim + 0.028, rO]];
-        for (let i = 0; i < 4; i++) {
-          addLine(items, proj, ctx, oPts[i], oPts[(i + 1) % 4], 'rgba(24, 28, 36, 0.94)', 3.4, 0.55);
-        }
-
-        // Internal silver capillary feed micro-channels on substrate connecting perimeter feed ports to liquid-metal pool
-        const yCap = ySub + 0.008;
-        for (const side of [-1, 1]) {
-          const xWall = side * (hIn - 0.04);
-          const xPool = side * 0.38;
-          for (const zOff of [-0.26, 0, 0.26]) {
-            addLine(items, proj, ctx, [xWall, yCap, zOff], [xWall - side * 0.14, yCap, zOff], 'rgba(196, 210, 224, 0.88)', 1.9, 0.86);
-            addLine(items, proj, ctx, [xWall - side * 0.14, yCap, zOff], [xPool, yCap, 0], 'rgba(196, 210, 224, 0.88)', 1.9, 0.86);
-            const np = proj(xWall, yCap + 0.006, zOff);
-            items.push({ z: np.z + 0.82, draw: () => drawSphere(ctx, np, 0.019 * np.s, BRASS_RAW) });
-          }
-        }
-
-        // 3. Front-left (x = -hS) & Back-right (x = +hS) rows of 4 cylindrical gold SMA RF connectors
-        for (const zSma of [-0.44, -0.15, 0.15, 0.44]) {
-          addBox(items, proj, ctx, -hS - 0.024, yFrame - 0.04, zSma, 0.048, 0.105, 0.105, BRASS_RAW, 'rgba(113,63,18,0.65)', 0.90);
-          addCylX(items, proj, ctx, -hS - 0.18, -hS - 0.048, yFrame - 0.04, zSma, 0.042, 10, GOLD_PATCH, 'rgba(113,63,18,0.62)', 0.82, true);
-          addBox(items, proj, ctx, hS + 0.024, yFrame - 0.04, zSma, 0.048, 0.105, 0.105, BRASS_RAW, 'rgba(113,63,18,0.65)', 1.25);
-          addCylX(items, proj, ctx, hS + 0.048, hS + 0.18, yFrame - 0.04, zSma, 0.042, 10, GOLD_PATCH, 'rgba(113,63,18,0.62)', 1.20, true);
-        }
-
-        // 4. Twin compact aluminum/black piezoelectric micro-pumps + stainless barbed ports + curved clear silicone tubing
-        // Left micro-pump (tucked cleanly within frame bounds, matching cover composition)
-        const yPump = yFrame - 0.06;
-        addBox(items, proj, ctx, -1.36, yPump, 0.42, 0.30, 0.22, 0.26, ALU_LIGHT, 'rgba(71,85,105,0.52)', 1.05);
-        addBox(items, proj, ctx, -1.56, yPump, 0.42, 0.16, 0.20, 0.24, MOTOR_BLK, 'rgba(15,23,42,0.62)', 1.12);
-        addCylX(items, proj, ctx, -hS - 0.16, -hS, yFrame - 0.04, 0.68, 0.045, 10, ALU, 'rgba(51,65,85,0.55)', 0.76, true);
-        addFluidTube(
-          [-1.21, yPump, 0.42],
-          [-1.18, yPump - 0.02, 0.86],
-          [-1.12, yPump - 0.02, 0.88],
-          [-hS - 0.15, yFrame - 0.04, 0.68],
-          0.0
-        );
-
-        // Right micro-pump (tucked cleanly within frame bounds, matching cover composition)
-        addBox(items, proj, ctx, 0.28, yPump, -1.38, 0.28, 0.22, 0.30, ALU_LIGHT, 'rgba(71,85,105,0.52)', 0.62);
-        addBox(items, proj, ctx, 0.48, yPump, -1.38, 0.16, 0.20, 0.28, MOTOR_BLK, 'rgba(15,23,42,0.62)', 0.68);
-        addCylZ(-0.44, yFrame - 0.04, -hS, -hS - 0.16, 0.045, 10, ALU, 'rgba(51,65,85,0.55)', 0.68);
-        addCylZ(0.44, yFrame - 0.04, -hS, -hS - 0.16, 0.045, 10, ALU, 'rgba(51,65,85,0.55)', 0.68);
-        addFluidTube(
-          [-0.44, yFrame - 0.04, -hS - 0.15],
-          [-0.38, yPump - 0.02, -1.36],
-          [-0.08, yPump - 0.02, -1.42],
-          [0.14, yPump, -1.38],
-          1.8
-        );
-        addFluidTube(
-          [0.44, yFrame - 0.04, -hS - 0.15],
-          [0.52, yPump - 0.01, -1.16],
-          [0.46, yPump - 0.01, -1.20],
-          [0.36, yPump, -1.23],
-          3.4
-        );
-
-        // 5. SEAMLESS MIRROR-SILVER EGaIn LIQUID-METAL CONTINUOUS FLUID SHEET!
-        //    Rendered as a single smooth high-surface-tension mercury-like meniscus path with multi-stop
-        //    chrome shading + soft contact shadow + glossy top specular band — ZERO polygon mesh seams!
-        const nAng = 72;
-        const flowPhase = elapsed * 0.95 * e;
-        const lobeAmp = 0.125 + 0.042 * Math.sin(flowPhase);
-        const shiftX = 0.055 * Math.sin(flowPhase * 0.85) * e;
-        const shiftZ = 0.045 * Math.cos(flowPhase * 0.85) * e;
-
-        const fluidRadius = (ang) => {
-          const base = 0.54 + lobeAmp * Math.cos(4 * (ang - Math.PI * 0.25)) + 0.028 * Math.sin(2 * ang + flowPhase) * e;
-          return Math.min(hIn - 0.08, base);
-        };
-
-        const basePts2 = [];
-        const topPts2 = [];
-        const innerHiPts2 = [];
-        let minSx = Infinity, maxSx = -Infinity, minSy = Infinity, maxSy = -Infinity;
-        for (let ia = 0; ia < nAng; ia++) {
-          const a = (ia / nAng) * Math.PI * 2;
-          const r = fluidRadius(a);
-          const bx = shiftX + Math.cos(a) * r;
-          const bz = shiftZ + Math.sin(a) * r;
-          const pBase = proj(bx, ySub + 0.014, bz);
-          const pTop = proj(shiftX + Math.cos(a) * r * 0.93, ySub + 0.058, shiftZ + Math.sin(a) * r * 0.93);
-          const pHi = proj(shiftX + Math.cos(a) * r * 0.72, ySub + 0.064, shiftZ + Math.sin(a) * r * 0.72);
-          basePts2.push(pBase);
-          topPts2.push(pTop);
-          innerHiPts2.push(pHi);
-          if (pBase.sx < minSx) minSx = pBase.sx;
-          if (pBase.sx > maxSx) maxSx = pBase.sx;
-          if (pBase.sy < minSy) minSy = pBase.sy;
-          if (pBase.sy > maxSy) maxSy = pBase.sy;
-        }
-        const cPool = proj(shiftX, ySub + 0.04, shiftZ);
-
-        const traceClosed = (pts) => {
-          ctx.beginPath();
-          ctx.moveTo(pts[0].sx, pts[0].sy);
-          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
-          ctx.closePath();
-        };
-
-        items.push({
-          z: cPool.z + 0.26,
-          draw: () => {
-            ctx.save();
-            // (a) Soft contact shadow beneath the thick convex liquid-metal meniscus
-            ctx.save();
-            ctx.translate(1.2, 2.8);
-            traceClosed(basePts2);
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
-            ctx.fill();
-            ctx.restore();
-
-            // (b) Rounded metallic meniscus rim wall (gives unmistakable liquid thickness & surface tension!)
-            traceClosed(basePts2);
-            const rimGrad = ctx.createLinearGradient(minSx, minSy, maxSx, maxSy);
-            rimGrad.addColorStop(0.0, '#d8e1ec');
-            rimGrad.addColorStop(0.32, '#8b9aaf');
-            rimGrad.addColorStop(0.65, '#f1f5f9');
-            rimGrad.addColorStop(1.0, '#475569');
-            ctx.fillStyle = rimGrad;
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(51, 65, 85, 0.78)';
-            ctx.lineWidth = 1.25;
-            ctx.stroke();
-
-            // (c) Glossy mirror-silver EGaIn continuous top surface (chrome studio reflection)
-            traceClosed(topPts2);
-            const sweep = 0.08 * Math.sin(wt * 0.9) * e;
-            const chromeGrad = ctx.createLinearGradient(minSx, minSy, maxSx, maxSy);
-            chromeGrad.addColorStop(0.0, '#f8fafc');
-            chromeGrad.addColorStop(Math.max(0.12, Math.min(0.40, 0.26 + sweep)), '#cbd5e1');
-            chromeGrad.addColorStop(Math.max(0.42, Math.min(0.66, 0.52 + sweep)), '#ffffff');
-            chromeGrad.addColorStop(0.78, '#b8c5d4');
-            chromeGrad.addColorStop(1.0, '#e2e8f0');
-            ctx.fillStyle = chromeGrad;
-            ctx.fill();
-
-            // Subtle white specular rim catch-light along top shoulder of the liquid meniscus
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
-
-            // (d) Refined surface-current J(r) cyan-teal standing shimmer on the liquid sheet when live
-            if (e > 0.05) {
-              ctx.save();
-              traceClosed(topPts2);
-              ctx.clip();
-              const cxR = cPool.sx + Math.sin(wt * 1.1) * 8;
-              const cyR = cPool.sy + Math.cos(wt * 1.1) * 5;
-              const rad = Math.max(12, (maxSx - minSx) * 0.48);
-              const jGrad = ctx.createRadialGradient(cxR, cyR, 2, cPool.sx, cPool.sy, rad);
-              jGrad.addColorStop(0.0, `rgba(20, 184, 166, ${(0.24 * e).toFixed(2)})`);
-              jGrad.addColorStop(0.45, `rgba(56, 189, 248, ${(0.12 * e).toFixed(2)})`);
-              jGrad.addColorStop(1.0, 'rgba(20, 184, 166, 0)');
-              ctx.fillStyle = jGrad;
-              ctx.fillRect(minSx - 4, minSy - 4, (maxSx - minSx) + 8, (maxSy - minSy) + 8);
-              ctx.restore();
-            }
-
-            // (e) Soft mirror-like dome specular reflection patch on top of liquid pool
-            traceClosed(innerHiPts2);
-            const domeGrad = ctx.createRadialGradient(
-              cPool.sx - (maxSx - minSx) * 0.14,
-              cPool.sy - (maxSy - minSy) * 0.16,
-              2,
-              cPool.sx,
-              cPool.sy,
-              Math.max(10, (maxSx - minSx) * 0.42)
-            );
-            domeGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.72)');
-            domeGrad.addColorStop(0.52, 'rgba(241, 245, 249, 0.22)');
-            domeGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0)');
-            ctx.fillStyle = domeGrad;
-            ctx.fill();
-
-            ctx.restore();
-          },
-        });
-
-        // 6. Crystal-clear beveled optical quartz/acrylic top viewing window over the sealed liquid chamber
-        const yGlass = yRim + 0.032;
-        addQuad(items, proj, ctx, [
-          [-hIn, yGlass, -hIn], [hIn, yGlass, -hIn], [hIn, yGlass, hIn], [-hIn, yGlass, hIn],
-        ], 'rgba(235, 246, 255, 0.12)', 'rgba(203, 224, 240, 0.68)', 1.3, -0.02);
-        addLine(items, proj, ctx, [-hIn + 0.14, yGlass + 0.002, hIn - 0.22], [hIn - 0.36, yGlass + 0.002, -hIn + 0.14],
-          'rgba(255, 255, 255, 0.34)', 3.0, -0.04);
-
-        // 7. Focused holographic beam rising smoothly off the morphing liquid-metal continuous aperture
-        if (e > 0.04) {
-          const steerX = Math.sin(flowPhase * 0.85) * 0.36;
-          const steerZ = Math.cos(flowPhase * 0.85) * 0.26;
-          const norm = Math.hypot(steerX, 1.0, steerZ);
-          addBeamLobe(items, proj, ctx,
-            [shiftX, yGlass + 0.03, shiftZ],
-            [steerX / norm, 1.0 / norm, steerZ / norm],
-            1.36 * (0.35 + 0.65 * e),
-            0.25 * (0.35 + 0.65 * e),
-            `rgba(20, 184, 166, ${(0.22 * e).toFixed(2)})`,
-            `rgba(14, 165, 233, ${(0.54 * e).toFixed(2)})`,
-            -0.42, 4.4);
-          addArrow3D(items, proj, ctx,
-            [shiftX, yGlass + 0.03, shiftZ],
-            [shiftX + (steerX / norm) * 1.44 * e, yGlass + 0.03 + (1.0 / norm) * 1.44 * e, shiftZ + (steerZ / norm) * 1.44 * e],
-            `rgba(15, 118, 110, ${(0.92 * e).toFixed(2)})`, 2.2, 6.4, -0.58);
-        }
-      },
-    },
-
-    // ════════════════════════════════════════════════════════════════════════
-    // Paradigm 18: 物理口径波计算 — NO.179 可编程物理口径波计算超表面天线
-    //   左4喇叭输入 → 中间 12×12 可编程变容超表面实时调控相位 → 右4探测器光速完成矩阵/微分/逻辑运算！
-    // ════════════════════════════════════════════════════════════════════════
-    '179': {
-      yaw0: 0.40,
-      pitch0: -0.46,
-      yawSwing: 0.22,
-      swingRate: 0.34,
-      dist: 4.50,
-      hudColor: 'rgba(15, 118, 110, 0.94)',
-      hudText: ({ deg }) => `28 GHz 物理口径波计算 · 0.86 ns 光速矩阵运算 · ωt = ${deg}°`,
-      render({ ctx, proj, items, elapsed, wt, enter }) {
-        const e = enter == null ? 1 : enter;
-        drawShadow(ctx, proj, 0, -0.56, 0, 2.10, 1.04, 0.08);
-
-        const yRail = -0.44;
-        // 1. Black anodized optical bench rail + 3 mounting pedestals (exact match to cover photo!)
-        addBox(items, proj, ctx, 0, yRail, 0, 2.74, 0.12, 0.44, BLACK_ANO, 'rgba(15,23,42,0.58)', 1.55);
-        for (const px of [-1.06, 0, 1.06]) {
-          addBox(items, proj, ctx, px, yRail + 0.14, 0, 0.18, 0.20, 0.30, ALU, 'rgba(71,85,105,0.50)', 1.15);
-        }
-
-        // 2. Left 4-port gold waveguide horn launcher array + Right 4-port output detector array
-        const hornPos = [
-          [-0.22, -0.22], [0.22, -0.22],
-          [-0.22, 0.22], [0.22, 0.22],
-        ];
-        const yMid = 0.20;
-        const benchPlate = [48, 58, 72];
-        // Left mounting plate + 4 horns pointing right (+x)
-        addBox(items, proj, ctx, -1.08, yMid, 0, 0.08, 0.86, 0.86, benchPlate, 'rgba(15,23,42,0.55)', 0.90);
-        // Right mounting plate + 4 detector horns facing left (-x)
-        addBox(items, proj, ctx, 1.08, yMid, 0, 0.08, 0.86, 0.86, benchPlate, 'rgba(15,23,42,0.55)', 0.90);
-
-        for (let k = 0; k < 4; k++) {
-          const [hz, hy] = hornPos[k];
-          addBox(items, proj, ctx, -0.92, yMid + hy, hz, 0.24, 0.26, 0.26, GOLD_PATCH, 'rgba(120,53,15,0.65)', 0.62);
-          addBox(items, proj, ctx, -1.20, yMid + hy, hz, 0.16, 0.10, 0.10, BRASS_RAW, 'rgba(120,53,15,0.65)', 0.95);
-          addBox(items, proj, ctx, 0.92, yMid + hy, hz, 0.24, 0.26, 0.26, GOLD_PATCH, 'rgba(120,53,15,0.65)', 0.62);
-          addBox(items, proj, ctx, 1.20, yMid + hy, hz, 0.16, 0.10, 0.10, BRASS_RAW, 'rgba(120,53,15,0.65)', 0.95);
-        }
-
-        // 3. Center upright dark-green Rogers programmable metasurface aperture (8x8 visual grid of meta-atoms!)
-        addBox(items, proj, ctx, 0, yMid, 0, 0.06, 1.18, 1.18, [26, 68, 54], 'rgba(15,41,34,0.68)', 0.36);
-        const G = 8;
-        const span = 0.98;
-        const cell = span / G;
-        for (let iy = 0; iy < G; iy++) {
-          for (let iz = 0; iz < G; iz++) {
-            const cy = yMid - span * 0.5 + (iy + 0.5) * cell;
-            const cz = -span * 0.5 + (iz + 0.5) * cell;
-            const ph = 0.5 + 0.5 * Math.sin(iy * 0.72 + iz * 0.58 - wt * 1.4);
-            const blend = 0.28 + 0.55 * e;
-            const rgb = [
-              Math.round(212 * (1 - blend) + (20 + 215 * ph) * blend),
-              Math.round(168 * (1 - blend) + (178 - 38 * ph) * blend),
-              Math.round(82 * (1 - blend) + (165 - 110 * ph) * blend),
-            ];
-            const s2 = cell * 0.38;
-            addShadedQuad(items, proj, ctx, [
-              [0.036, cy - s2, cz - s2],
-              [0.036, cy + s2, cz - s2],
-              [0.036, cy + s2, cz + s2],
-              [0.036, cy - s2, cz + s2],
-            ], rgb, 'rgba(15,41,34,0.45)', 0.45, 0.22, 0.80, 1.15);
-          }
-        }
-
-        // 4. Live diffracting electromagnetic wave beams refracting through the metasurface aperture!
-        const beamVis = Math.max(0.38, e);
-        for (let k = 0; k < 4; k++) {
-          const [hz, hy] = hornPos[k];
-          const [tz, ty] = hornPos[(k + 1) % 4];
-          const midZ = (hz + tz) * 0.42;
-          const midY = yMid + (hy + ty) * 0.42;
-          addLine(items, proj, ctx, [-0.78, yMid + hy, hz], [-0.04, midY, midZ],
-            `rgba(245, 158, 11, ${(0.68 * beamVis).toFixed(2)})`, 1.9, -0.22);
-          addArrow3D(items, proj, ctx, [0.05, midY, midZ], [0.78, yMid + ty, tz],
-            `rgba(13, 148, 136, ${(0.90 * beamVis).toFixed(2)})`, 2.1, 5.8, -0.28);
-        }
-        for (let p = 0; p < 3; p++) {
-          const f = (elapsed * 0.65 + p / 3) % 1;
-          const wx = -0.76 + f * 1.52;
-          const rW = 0.28 + Math.sin(f * Math.PI) * 0.22;
-          const col = wx < 0
-            ? `rgba(245, 158, 11, ${(Math.sin(f * Math.PI) * 0.72 * beamVis).toFixed(2)})`
-            : `rgba(13, 148, 136, ${(Math.sin(f * Math.PI) * 0.78 * beamVis).toFixed(2)})`;
-          for (let s = 0; s < 16; s++) {
-            const a0 = (s / 16) * Math.PI * 2, a1 = ((s + 1) / 16) * Math.PI * 2;
-            addLine(items, proj, ctx,
-              [wx, yMid + Math.cos(a0) * rW, Math.sin(a0) * rW],
-              [wx, yMid + Math.cos(a1) * rW, Math.sin(a1) * rW],
-              col, 1.65, -0.35);
-          }
-        }
-      },
-    },
-
-    // ════════════════════════════════════════════════════════════════════════
-    // Paradigm 19: LTCC 陶瓷贴片天线 — NO.180 多层低温共烧陶瓷贴片天线
-    //   绿色评估板 + 净空区 + 半透明陶瓷体内部 3D 螺旋银钯电极 + CPW 馈线与 SMA + 全向环形波前！
     // ════════════════════════════════════════════════════════════════════════
     '180': {
       yaw0: 0.62,
@@ -3870,105 +3514,60 @@
     // Paradigm 29: 波域光速计算 — NO.190 堆叠智能超表面波域预编码天线 (SIM)
     //   透明亚克力+拉丝铝滑轨底座 + 4 层平行深绿金格可编程透射超表面 + 后置银色角锥馈源喇叭 + 逐层衍射多流波束！
     // ════════════════════════════════════════════════════════════════════════
+    // NO.190 序贯旋转宽带圆极化微带阵列（Sequential Rotation 2×2 CP Array）
+    // ════════════════════════════════════════════════════════════════════════
     '190': {
-      yaw0: 0.72,
-      pitch0: -0.26,
-      yawSwing: 0.24,
-      swingRate: 0.34,
-      dist: 4.45,
-      hudColor: 'rgba(15, 118, 110, 0.94)',
-      hudText: ({ deg }) => `4 层 SIM 堆叠超表面 · Φ⁴W⁴…Φ¹ 波域光速预编码 · ωt = ${deg}°`,
-      render({ ctx, proj, items, elapsed, wt, enter }) {
+      yaw0: 0.48,
+      pitch0: -0.58,
+      yawSwing: 0.22,
+      swingRate: 0.32,
+      dist: 4.15,
+      hudColor: 'rgba(180, 83, 9, 0.94)',
+      hudText: () => '2×2 序贯旋转 (0°/90°/180°/270°) · 交叉极化反相抵消 · 宽带高纯圆极化',
+      render({ ctx, proj, items, elapsed, enter }) {
         const e = enter == null ? 1 : enter;
-        drawShadow(ctx, proj, 0, -0.78, 0, 2.38, 1.38, 0.08);
-
-        const yRail = -0.64;
-        // 1. Clear optical acrylic & brushed-aluminum slotted base rail matching cover 1:1
-        addBox(items, proj, ctx, 0, yRail, 0, 2.48, 0.12, 1.16, ALU_LIGHT, 'rgba(71,85,105,0.48)', 1.25);
-        addQuad(items, proj, ctx, [
-          [-1.16, yRail + 0.07, -0.46], [1.16, yRail + 0.07, -0.46],
-          [1.16, yRail + 0.07, 0.46], [-1.16, yRail + 0.07, 0.46],
-        ], 'rgba(219, 234, 254, 0.36)', 'rgba(148, 163, 184, 0.52)', 1.0, 1.05);
-
-        // 2. Rear silver pyramidal microwave feed horn launcher at +x end of rail
-        const xHorn = 1.00, yAxis = 0.06;
-        addShadedQuad(items, proj, ctx, [
-          [xHorn + 0.24, yAxis - 0.12, -0.14], [xHorn + 0.24, yAxis + 0.12, -0.14],
-          [xHorn - 0.20, yAxis + 0.36, -0.34], [xHorn - 0.20, yAxis - 0.36, -0.34],
-        ], ALU_LIGHT, 'rgba(71,85,105,0.52)', 0.8, 0.55);
-        addShadedQuad(items, proj, ctx, [
-          [xHorn + 0.24, yAxis + 0.12, -0.14], [xHorn + 0.24, yAxis + 0.12, 0.14],
-          [xHorn - 0.20, yAxis + 0.36, 0.34], [xHorn - 0.20, yAxis + 0.36, -0.34],
-        ], ALU, 'rgba(71,85,105,0.52)', 0.8, 0.55);
-        addShadedQuad(items, proj, ctx, [
-          [xHorn + 0.24, yAxis - 0.12, 0.14], [xHorn + 0.24, yAxis + 0.12, 0.14],
-          [xHorn - 0.20, yAxis + 0.36, 0.34], [xHorn - 0.20, yAxis - 0.36, 0.34],
-        ], ALU_LIGHT, 'rgba(71,85,105,0.52)', 0.8, 0.55);
-
-        // 3. Four parallel upright dark-emerald-green PCB metasurface layers with 6x6 programmable gold meta-atoms!
-        const xLayers = [0.42, 0.04, -0.34, -0.72];
-        const pH = 1.18, pW = 1.18;
-        const G = 6;
-        const span = 0.94, step = span / G;
-
-        for (let L = 0; L < 4; L++) {
-          const xl = xLayers[L];
-          addBox(items, proj, ctx, xl, yAxis, 0, 0.045, pH, pW, PCB_DARK, 'rgba(15,41,34,0.72)', 0.45 - L * 0.06);
-          // Bottom gold-finger bias connector tab
-          addBox(items, proj, ctx, xl, yAxis - pH * 0.5 - 0.04, 0, 0.05, 0.09, 0.54, GOLD_PATCH, 'rgba(120,74,18,0.55)', 0.46 - L * 0.06);
-          // 6x6 gold meta-atoms on outer/front face (-x face)
-          for (let iy = 0; iy < G; iy++) {
-            for (let iz = 0; iz < G; iz++) {
-              const cy = yAxis - span * 0.5 + (iy + 0.5) * step;
-              const cz = -span * 0.5 + (iz + 0.5) * step;
-              const ph = 0.5 + 0.5 * Math.sin(L * 1.1 + iy * 0.7 + iz * 0.6 - wt * 1.5);
-              const r = step * 0.33;
-              const rgb = e > 0.05
-                ? [Math.round(226 - 98 * ph * e), Math.round(188 + 18 * ph * e), Math.round(82 + 110 * ph * e)]
-                : GOLD_PATCH;
-              addShadedQuad(items, proj, ctx, [
-                [xl - 0.026, cy - r, cz - r], [xl - 0.026, cy + r, cz - r],
-                [xl - 0.026, cy + r, cz + r], [xl - 0.026, cy - r, cz + r],
-              ], rgb, 'rgba(120,53,15,0.38)', 0.4, 0.34 - L * 0.06, 0.80, 1.15);
-            }
-          }
+        drawShadow(ctx, proj, 0, -0.38, 0, 1.58, 1.58, 0.08);
+        const yTop = -0.14;
+        // Tan Rogers RO4350B dielectric substrate
+        addBox(items, proj, ctx, 0, yTop - 0.06, 0, 2.25, 0.12, 2.25, [212, 200, 166], 'rgba(120,105,74,0.55)', 0.65);
+        // Sequential-phase central feed ring (0 -> 90 -> 180 -> 270 deg)
+        const rRing = 0.36;
+        for (let s = 0; s < 24; s++) {
+          const a0 = 0.55 * Math.PI + (s / 24) * 1.75 * Math.PI;
+          const a1 = 0.55 * Math.PI + ((s + 1) / 24) * 1.75 * Math.PI;
+          addLine(items, proj, ctx, [Math.cos(a0) * rRing, yTop + 0.015, Math.sin(a0) * rRing],
+            [Math.cos(a1) * rRing, yTop + 0.015, Math.sin(a1) * rRing], 'rgba(217,155,38,0.96)', 2.8, 0.18);
         }
-
-        // 4. Inter-layer Rayleigh-Sommerfeld diffraction links + dual independent wave-domain precoded beams exiting front (-x)!
-        if (e > 0.05) {
-          for (let L = 0; L < 3; L++) {
-            for (const oy of [-0.26, 0, 0.26]) {
-              addLine(items, proj, ctx,
-                [xLayers[L] - 0.04, yAxis + oy, 0],
-                [xLayers[L + 1] + 0.04, yAxis - oy * 0.6, 0],
-                `rgba(56, 189, 248, ${(0.42 * e).toFixed(2)})`, 1.25, -0.20, [3, 3]);
-            }
+        // Main 50 Ohm input stem + brass SMA edge connector
+        addLine(items, proj, ctx, [0, yTop + 0.015, 1.12], [0, yTop + 0.015, rRing], 'rgba(217,155,38,0.96)', 3.2, 0.18);
+        addBox(items, proj, ctx, 0, yTop - 0.04, 1.24, 0.16, 0.14, 0.22, GOLD_PATCH, 'rgba(120,53,15,0.65)', 0.24);
+        // 4 sequentially rotated gold chamfered square patches (0, 90, 180, 270 deg)
+        const pCoords = [[-0.58, -0.58, 0], [0.58, -0.58, Math.PI / 2], [0.58, 0.58, Math.PI], [-0.58, 0.58, 1.5 * Math.PI]];
+        const ps = 0.32;
+        for (const [cx, cz, rot] of pCoords) {
+          addBox(items, proj, ctx, cx, yTop + 0.02, cz, ps * 1.85, 0.02, ps * 1.85, GOLD_PATCH, 'rgba(146,64,14,0.65)', 0.12);
+          // Animated instantaneous E-field phase arrow rotating on each patch
+          const phiInst = elapsed * 2.6 + rot;
+          addArrow3D(items, proj, ctx, [cx, yTop + 0.06, cz],
+            [cx + Math.cos(phiInst) * 0.26, yTop + 0.06, cz + Math.sin(phiInst) * 0.26],
+            'rgba(220, 38, 38, 0.90)', 2.0, 5.2, -0.10);
+        }
+        // Rising right-hand circularly polarized helical wavefront along broadside +Y
+        if (e > 0.04) {
+          const pts = [];
+          for (let i = 0; i <= 42; i++) {
+            const u = i / 42;
+            const ang = u * Math.PI * 4.5 - elapsed * 3.4;
+            const rH = 0.42 * Math.sin(Math.min(1, u * 1.4) * Math.PI * 0.5);
+            pts.push([Math.cos(ang) * rH, yTop + 0.14 + u * 1.45, Math.sin(ang) * rH]);
           }
-          const sweep = Math.sin(elapsed * 0.85) * 0.22;
-          const b1 = [-0.90, 0.34 + sweep, -0.26];
-          const n1 = Math.hypot(...b1);
-          const b2 = [-0.90, -0.28 - sweep, 0.34];
-          const n2 = Math.hypot(...b2);
-          const xOut = xLayers[3] - 0.06;
-          addBeamLobe(items, proj, ctx, [xOut, yAxis + 0.14, -0.10], [b1[0] / n1, b1[1] / n1, b1[2] / n1],
-            1.15 * (0.35 + 0.65 * e), 0.18 * (0.35 + 0.65 * e),
-            `rgba(20, 184, 166, ${(0.24 * e).toFixed(2)})`, `rgba(14, 165, 233, ${(0.58 * e).toFixed(2)})`, -0.38, 5.0);
-          addBeamLobe(items, proj, ctx, [xOut, yAxis - 0.14, 0.10], [b2[0] / n2, b2[1] / n2, b2[2] / n2],
-            1.15 * (0.35 + 0.65 * e), 0.18 * (0.35 + 0.65 * e),
-            `rgba(245, 158, 11, ${(0.22 * e).toFixed(2)})`, `rgba(217, 119, 6, ${(0.56 * e).toFixed(2)})`, -0.38, 5.0);
-          addArrow3D(items, proj, ctx, [xOut, yAxis + 0.14, -0.10],
-            [xOut + (b1[0] / n1) * 1.20 * e, yAxis + 0.14 + (b1[1] / n1) * 1.20 * e, -0.10 + (b1[2] / n1) * 1.20 * e],
-            `rgba(15, 118, 110, ${(0.94 * e).toFixed(2)})`, 2.0, 6.2, -0.45);
-          addArrow3D(items, proj, ctx, [xOut, yAxis - 0.14, 0.10],
-            [xOut + (b2[0] / n2) * 1.20 * e, yAxis - 0.14 + (b2[1] / n2) * 1.20 * e, 0.10 + (b2[2] / n2) * 1.20 * e],
-            `rgba(180, 83, 9, ${(0.92 * e).toFixed(2)})`, 2.0, 6.2, -0.45);
+          for (let i = 0; i < pts.length - 1; i++) {
+            addLine(items, proj, ctx, pts[i], pts[i + 1], `rgba(14, 165, 233, ${(0.86 * e).toFixed(2)})`, 2.6, -0.28);
+          }
         }
       },
     },
 
-    // ════════════════════════════════════════════════════════════════════════
-    // Paradigm 30: 拓扑斯格明子电磁脉冲 — NO.191 时空“甜甜圈”环形电磁脉冲喇叭天线
-    //   CNC 银色铝同轴圆锥喇叭 + 内置聚四氟乙烯环悬持渐变金属中心锥 + 飞行甜甜圈脉冲（径向 E + 轴向强纵场 E_z）！
     // ════════════════════════════════════════════════════════════════════════
     '191': {
       yaw0: -0.58,
@@ -4346,99 +3945,59 @@
     // Paradigm 34: 打破互易定理 — NO.195 无磁时空调制非互易全双工天线 (Alù Magnet-Free Circulator)
     //   六边形深绿 Rogers PCB + 120° 三端口金 SMA + 三重对称变容金环谐振器 + 旋转合成角动量单向环行波！
     // ════════════════════════════════════════════════════════════════════════
+    // NO.195 十一馈源超宽带射电望远镜天线（Kildal Eleven Feed）
+    // ════════════════════════════════════════════════════════════════════════
     '195': {
-      yaw0: 0.36,
-      pitch0: -0.66,
+      yaw0: 0.48,
+      pitch0: -0.58,
       yawSwing: 0.22,
-      swingRate: 0.34,
-      dist: 4.20,
-      hudColor: 'rgba(124, 58, 237, 0.94)',
-      hudText: ({ deg }) => `无磁时空调制非互易 · 0°/120°/240° 旋转偏置 → 单向环行 · ${deg}°`,
-      render({ ctx, proj, items, elapsed, wt, enter }) {
+      swingRate: 0.30,
+      dist: 4.15,
+      hudColor: 'rgba(180, 83, 9, 0.94)',
+      hudText: () => 'Kildal Eleven 十倍频程双极化馈源 · 1–14 GHz 固定相位中心',
+      render({ ctx, proj, items, elapsed, enter }) {
         const e = enter == null ? 1 : enter;
-        drawShadow(ctx, proj, 0, -0.44, 0, 2.08, 1.56, 0.08);
-
-        const yPcb = -0.22;
-        const Rhex = 1.18;
-        // 1. Hexagonal dark-emerald-green Rogers microwave PCB matching cover 1:1
-        const hexTop = [], hexBot = [];
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          hexTop.push([Math.cos(a) * Rhex, yPcb + 0.05, Math.sin(a) * Rhex]);
-          hexBot.push([Math.cos(a) * Rhex, yPcb - 0.05, Math.sin(a) * Rhex]);
-        }
-        addShadedQuad(items, proj, ctx, hexTop, PCB_DARK, 'rgba(15,41,34,0.75)', 1.1, 0.85, 0.72, 1.12);
-        for (let i = 0; i < 6; i++) {
-          const j = (i + 1) % 6;
-          addShadedQuad(items, proj, ctx, [hexBot[i], hexBot[j], hexTop[j], hexTop[i]], PCB_RIM, 'rgba(15,41,34,0.55)', 0.5, 0.88);
-        }
-
-        // 2. Three 120°-symmetric radial gold microstrip feed lines + edge-launch gold SMA ports + central gold ring resonator!
-        const yAu = yPcb + 0.058;
-        const RringIn = 0.42, RringOut = 0.58;
-        const nSeg = 36;
-        for (let i = 0; i < nSeg; i++) {
-          const a0 = (i / nSeg) * Math.PI * 2, a1 = ((i + 1) / nSeg) * Math.PI * 2;
-          const am = (a0 + a1) * 0.5;
-          // Rotating spatiotemporal modulation wave (synthetic angular momentum bias!)
-          const wave = 0.5 + 0.5 * Math.cos(am - wt * 1.8);
-          const col = e > 0.05
-            ? [Math.round(230 - 90 * wave * e), Math.round(188 - 80 * wave * e), Math.round(86 + 150 * wave * e)]
-            : GOLD_PATCH;
-          addShadedQuad(items, proj, ctx, [
-            [Math.cos(a0) * RringIn, yAu, Math.sin(a0) * RringIn],
-            [Math.cos(a0) * RringOut, yAu, Math.sin(a0) * RringOut],
-            [Math.cos(a1) * RringOut, yAu, Math.sin(a1) * RringOut],
-            [Math.cos(a1) * RringIn, yAu, Math.sin(a1) * RringIn],
-          ], col, 'rgba(120,74,18,0.32)', 0.4, 0.25, 0.78, 1.16);
-        }
-        for (let p = 0; p < 3; p++) {
-          const a = -Math.PI * 0.5 + (p * 2 * Math.PI) / 3;
-          const ca = Math.cos(a), sa = Math.sin(a);
-          const tx = -sa * 0.055, tz = ca * 0.055;
-          // Radial gold microstrip line to edge SMA port
-          addShadedQuad(items, proj, ctx, [
-            [ca * RringOut - tx, yAu, sa * RringOut - tz],
-            [ca * (Rhex * 0.90) - tx, yAu, sa * (Rhex * 0.90) - tz],
-            [ca * (Rhex * 0.90) + tx, yAu, sa * (Rhex * 0.90) + tz],
-            [ca * RringOut + tx, yAu, sa * RringOut + tz],
-          ], GOLD_PATCH, 'rgba(120,74,18,0.55)', 0.7, 0.22);
-          // Gold edge-launch SMA connector block at 120° perimeter face
-          addBox(items, proj, ctx, ca * (Rhex * 0.96), yPcb + 0.03, sa * (Rhex * 0.96), 0.22, 0.16, 0.22, GOLD_PATCH, 'rgba(113,63,18,0.68)', 0.16);
-          // Miniature SMD varactor modulation tank inside ring at 120° symmetry
-          addBox(items, proj, ctx, ca * 0.34, yAu + 0.03, sa * 0.34, 0.11, 0.06, 0.08, [120, 96, 78], 'rgba(30,41,59,0.65)', 0.10);
-        }
-
-        // 3. One-way non-reciprocal circulation arrows spinning clockwise above the ring (breaking reciprocity with ZERO magnets!)
-        if (e > 0.05) {
-          for (let k = 0; k < 3; k++) {
-            const aStart = wt * 1.4 + (k * 2 * Math.PI) / 3;
-            const aEnd = aStart + 0.82;
-            const Rarc = 0.76;
-            const yArc = yAu + 0.24 * e;
-            let prev = null;
-            for (let s = 0; s <= 10; s++) {
-              const a = aStart + (s / 10) * (aEnd - aStart);
-              const pt = [Math.cos(a) * Rarc, yArc, Math.sin(a) * Rarc];
-              if (prev) addLine(items, proj, ctx, prev, pt, `rgba(124, 58, 237, ${(0.88 * e).toFixed(2)})`, 2.4, -0.32);
-              prev = pt;
-            }
-            const aPre = aEnd - 0.16;
-            addArrow3D(items, proj, ctx,
-              [Math.cos(aPre) * Rarc, yArc, Math.sin(aPre) * Rarc],
-              [Math.cos(aEnd) * Rarc, yArc, Math.sin(aEnd) * Rarc],
-              `rgba(124, 58, 237, ${(0.96 * e).toFixed(2)})`, 2.4, 7.0, -0.36);
+        drawShadow(ctx, proj, 0, -0.42, 0, 1.56, 1.56, 0.08);
+        const yGnd = -0.22;
+        // Circular brushed-aluminum reflector disc
+        addCylY(items, proj, ctx, 0, yGnd - 0.08, yGnd, 0, 1.38, 28, ALU_LIGHT, 'rgba(100,116,139,0.52)', 0.65, true);
+        // 4 orthogonal log-periodic folded "11" copper petal arrays suspended above disc
+        const yPet = yGnd + 0.16;
+        const radii = [0.22, 0.36, 0.54, 0.78, 1.06];
+        for (let q = 0; q < 4; q++) {
+          const baseA = q * Math.PI * 0.5 + Math.PI * 0.25;
+          const ca = Math.cos(baseA), sa = Math.sin(baseA);
+          const px = -sa, pz = ca;
+          // Radial dual-spine feed booms
+          addLine(items, proj, ctx, [ca * 0.12 + px * 0.04, yPet, sa * 0.12 + pz * 0.04], [ca * 1.08 + px * 0.04, yPet, sa * 1.08 + pz * 0.04], 'rgba(202,138,4,0.95)', 2.0, 0.12);
+          addLine(items, proj, ctx, [ca * 0.12 - px * 0.04, yPet, sa * 0.12 - pz * 0.04], [ca * 1.08 - px * 0.04, yPet, sa * 1.08 - pz * 0.04], 'rgba(202,138,4,0.95)', 2.0, 0.12);
+          // 5 nested log-periodic folded dipole bars
+          for (const r of radii) {
+            const hw = r * 0.48;
+            addLine(items, proj, ctx,
+              [ca * r - px * hw, yPet, sa * r - pz * hw],
+              [ca * r + px * hw, yPet, sa * r + pz * hw],
+              'rgba(217, 152, 36, 0.96)', 2.8, 0.10);
           }
-          // Non-reciprocal broadside emission arrow rising from ring center
-          addArrow3D(items, proj, ctx, [0, yAu + 0.08, 0], [0, yAu + 1.05 * e, 0],
-            `rgba(14, 165, 233, ${(0.90 * e).toFixed(2)})`, 2.1, 6.4, -0.40);
+          // PTFE dielectric standoff post
+          addLine(items, proj, ctx, [ca * 1.04, yGnd, sa * 1.04], [ca * 1.04, yPet, sa * 1.04], 'rgba(241,245,249,0.95)', 3.0, 0.20);
+        }
+        // Fixed central phase-center glowing marker + dual-polarized H/V orthogonal radiation waves
+        if (e > 0.04) {
+          const qc = proj(0, yPet + 0.04, 0);
+          items.push({ z: qc.z - 0.4, draw: () => drawSphere(ctx, qc, 5.2, [14, 165, 233]) });
+          for (let k = 0; k < 3; k++) {
+            const f = (elapsed * 0.62 + k / 3) % 1;
+            const yW = yPet + 0.20 + f * 1.25;
+            const rad = 0.25 + f * 0.65;
+            const al = Math.sin(f * Math.PI) * 0.78 * e;
+            addLine(items, proj, ctx, [-rad, yW, 0], [rad, yW, 0], `rgba(14, 165, 233, ${al.toFixed(2)})`, 2.2, -0.26);
+            addLine(items, proj, ctx, [0, yW, -rad], [0, yW, rad], `rgba(234, 88, 12, ${al.toFixed(2)})`, 2.2, -0.26);
+          }
         }
       },
     },
 
-    // ════════════════════════════════════════════════════════════════════════
-    // Paradigm 35: 三维力学屈曲重构 — NO.196 三维力学屈曲弹出式可拉伸共形天线 (Rogers Pop-Up)
-    //   透明 PDMS 硅胶基底 + 双侧拉丝铝拉伸夹具 + 随拉伸实时上下弹起/舒展的三维金聚酰亚胺螺旋穹顶微带！
     // ════════════════════════════════════════════════════════════════════════
     '196': {
       yaw0: 0.56,
@@ -4535,118 +4094,61 @@
     },
 
     // ════════════════════════════════════════════════════════════════════════
-    // Paradigm 36: 拓扑谷霍尔边界态 — NO.197 拓扑谷霍尔边界态抗缺陷天线 (Valley-Hall VPC)
-    //   CNC 全铝正/倒三角柱蜂窝谷光子晶体 + 中部 Z 形 120° 急弯拓扑畴壁 + 零背向散射穿弯波包 + 渐变三角喇叭端射！
+    // NO.197 莫克森折叠矩形高前后比天线（Moxon Rectangle）
     // ════════════════════════════════════════════════════════════════════════
     '197': {
-      yaw0: 0.52,
-      pitch0: -0.60,
-      yawSwing: 0.24,
-      swingRate: 0.34,
-      dist: 4.50,
-      hudColor: 'rgba(15, 118, 110, 0.94)',
-      hudText: ({ deg }) => `谷霍尔拓扑边界态 · 120° Z 形急弯零反射传输 · ωt = ${deg}°`,
-      render({ ctx, proj, items, elapsed, wt, enter }) {
+      yaw0: 0.56,
+      pitch0: -0.46,
+      yawSwing: 0.22,
+      swingRate: 0.30,
+      dist: 4.35,
+      hudColor: 'rgba(13, 148, 136, 0.94)',
+      hudText: () => '莫克森折叠矩形 · 末端 0.015λ 强电容耦合 · 背向零陷 −30 dB',
+      render({ ctx, proj, items, elapsed, enter }) {
         const e = enter == null ? 1 : enter;
-        drawShadow(ctx, proj, 0, -0.44, 0, 2.52, 1.56, 0.08);
-
-        const yBase = -0.26;
-        // 1. CNC milled rectangular satin-aluminum photonic crystal baseplate + left gold SMA feed + right flared triangular horn!
-        addBox(items, proj, ctx, -0.06, yBase, 0, 2.18, 0.16, 1.38, ALU, 'rgba(71,85,105,0.52)', 1.25);
-        // Left gold 4-bolt edge-launch SMA feed launcher
-        addBox(items, proj, ctx, -1.24, yBase + 0.04, 0.22, 0.22, 0.16, 0.24, GOLD_PATCH, 'rgba(113,63,18,0.68)', 0.55);
-        addCylX(items, proj, ctx, -1.52, -1.32, yBase + 0.04, 0.22, 0.085, 10, GOLD_PATCH, 'rgba(113,63,18,0.68)', 0.50, true);
-        // Right flared metallic triangular end-fire radiating horn lip
-        const ySurf = yBase + 0.085;
-        const hP = 0.22;
-        addShadedQuad(items, proj, ctx, [
-          [0.98, ySurf, -0.28], [1.46, ySurf, -0.52], [1.46, ySurf + hP, -0.52], [0.98, ySurf + hP, -0.28],
-        ], ALU_LIGHT, 'rgba(71,85,105,0.55)', 0.8, 0.35);
-        addShadedQuad(items, proj, ctx, [
-          [0.98, ySurf, -0.14], [1.46, ySurf, 0.08], [1.46, ySurf + hP, 0.08], [0.98, ySurf + hP, -0.14],
-        ], ALU_LIGHT, 'rgba(71,85,105,0.55)', 0.8, 0.35);
-
-        // 2. Z-shaped topological domain-wall centerline (zWall(x)) separating upper (+valley) & lower (-valley) triangular pillar domains!
-        const zWall = (x) => {
-          if (x < -0.18) return 0.22;
-          if (x > 0.24) return -0.22;
-          return 0.22 - ((x + 0.18) / 0.42) * 0.44;
-        };
-
-        // Hexagonal lattice of machined aluminum equilateral triangular prism pillars (upward above Z-wall, inverted below!)
-        const rows = 7, cols = 10;
-        const dx = 0.195, dz = 0.18;
-        const rTri = 0.068;
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const px = -0.94 + c * dx + (r % 2) * (dx * 0.5);
-            const pz = -0.54 + r * dz;
-            const zw = zWall(px);
-            if (Math.abs(pz - zw) < 0.115) continue; // crisp Z-shaped topological channel
-            const isUpper = pz < zw;
-            const dir = isUpper ? -1 : 1; // inverted orientation breaks inversion symmetry -> opposite Berry curvature!
-            const triTop = [];
-            for (let v = 0; v < 3; v++) {
-              const a = (v * 2 * Math.PI) / 3 + (dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
-              triTop.push([px + Math.cos(a) * rTri, ySurf + hP * 0.72, pz + Math.sin(a) * rTri]);
-            }
-            addShadedQuad(items, proj, ctx, triTop, ALU_LIGHT, 'rgba(71,85,105,0.55)', 0.65, 0.38, 0.68, 1.20);
-            // Front vertical pillar face for crisp 3D machined prism height
-            addShadedQuad(items, proj, ctx, [
-              [triTop[0][0], ySurf, triTop[0][2]],
-              [triTop[1][0], ySurf, triTop[1][2]],
-              triTop[1], triTop[0],
-            ], ALU_DARK, 'rgba(71,85,105,0.35)', 0.4, 0.42);
-          }
-        }
-
-        // 3. Topologically protected valley-Hall edge-state pulse zipping around BOTH razor-sharp 120° Z-bends with ZERO backscattering!
-        const zPath = [
-          [-1.14, ySurf + 0.09, 0.22],
-          [-0.18, ySurf + 0.09, 0.22],
-          [0.24, ySurf + 0.09, -0.22],
-          [1.24, ySurf + 0.09, -0.22],
-        ];
+        drawShadow(ctx, proj, 0, -0.68, 0, 1.52, 0.85, 0.08);
+        const yEl = 0.12;
+        // Mast + central horizontal boom
+        addCylY(items, proj, ctx, 0, -0.68, yEl, 0, 0.055, 12, ALU, 'rgba(71,85,105,0.55)', 0.45, true);
+        addLine(items, proj, ctx, [0, yEl, -0.58], [0, yEl, 0.58], 'rgba(100,116,139,0.95)', 4.2, 0.22);
+        // Reflector C-element (silver aluminum at z = -0.55)
+        const A = 1.25;
+        addLine(items, proj, ctx, [-A, yEl, -0.55], [A, yEl, -0.55], 'rgba(148,163,184,0.98)', 4.5, 0.14);
+        addLine(items, proj, ctx, [-A, yEl, -0.55], [-A, yEl, 0.02], 'rgba(148,163,184,0.98)', 4.5, 0.14);
+        addLine(items, proj, ctx, [A, yEl, -0.55], [A, yEl, 0.02], 'rgba(148,163,184,0.98)', 4.5, 0.14);
+        // Driven C-element (warm copper at z = +0.55, split center feed)
+        addLine(items, proj, ctx, [-A, yEl, 0.55], [-0.08, yEl, 0.55], 'rgba(217,119,6,0.98)', 4.5, 0.10);
+        addLine(items, proj, ctx, [0.08, yEl, 0.55], [A, yEl, 0.55], 'rgba(217,119,6,0.98)', 4.5, 0.10);
+        addLine(items, proj, ctx, [-A, yEl, 0.55], [-A, yEl, 0.16], 'rgba(217,119,6,0.98)', 4.5, 0.10);
+        addLine(items, proj, ctx, [A, yEl, 0.55], [A, yEl, 0.16], 'rgba(217,119,6,0.98)', 4.5, 0.10);
+        // White fiberglass critical gap insulators + 50 Ohm feed block
+        addLine(items, proj, ctx, [-A, yEl, 0.02], [-A, yEl, 0.16], 'rgba(226,232,240,0.95)', 3.2, 0.06);
+        addLine(items, proj, ctx, [A, yEl, 0.02], [A, yEl, 0.16], 'rgba(226,232,240,0.95)', 3.2, 0.06);
+        addBox(items, proj, ctx, 0, yEl, 0.55, 0.18, 0.14, 0.14, BLACK_ANO, 'rgba(15,23,42,0.75)', 0.04);
+        // Animated strong forward radiation beam (+Z) + glowing capacitive gap coupling
         if (e > 0.04) {
-          for (let i = 0; i < zPath.length - 1; i++) {
-            addLine(items, proj, ctx, zPath[i], zPath[i + 1], `rgba(20, 184, 166, ${(0.88 * e).toFixed(2)})`, 3.6, -0.18);
-            addLine(items, proj, ctx, zPath[i], zPath[i + 1], `rgba(167, 243, 208, ${(0.90 * e).toFixed(2)})`, 1.2, -0.20);
-          }
-          // Glowing wave-packet beads racing continuously along the Z-shaped topological highway!
-          const segLens = [0.96, Math.hypot(0.42, 0.44), 1.00];
-          const totLen = segLens[0] + segLens[1] + segLens[2];
-          for (let b = 0; b < 4; b++) {
-            let d = ((elapsed * 0.95 + b * 0.25) % 1) * totLen;
-            let pt = zPath[0];
-            for (let s = 0; s < 3; s++) {
-              if (d <= segLens[s] || s === 2) {
-                const u = Math.min(1, Math.max(0, d / segLens[s]));
-                pt = [
-                  zPath[s][0] + (zPath[s + 1][0] - zPath[s][0]) * u,
-                  zPath[s][1],
-                  zPath[s][2] + (zPath[s + 1][2] - zPath[s][2]) * u,
-                ];
-                break;
-              }
-              d -= segLens[s];
+          addArrow3D(items, proj, ctx, [0, yEl, 0.65], [0, yEl, 1.75], `rgba(13, 148, 136, ${(0.92 * e).toFixed(2)})`, 2.8, 7.5, -0.22);
+          for (let k = 0; k < 3; k++) {
+            const f = (elapsed * 0.68 + k / 3) % 1;
+            const r = 0.35 + f * 1.25;
+            const al = Math.sin(f * Math.PI) * 0.80 * e;
+            for (let s = 0; s < 12; s++) {
+              const a0 = -0.68 + (s / 12) * 1.36;
+              const a1 = -0.68 + ((s + 1) / 12) * 1.36;
+              addLine(items, proj, ctx, [Math.sin(a0) * r, yEl, 0.55 + Math.cos(a0) * r],
+                [Math.sin(a1) * r, yEl, 0.55 + Math.cos(a1) * r], `rgba(13, 148, 136, ${al.toFixed(2)})`, 2.2, -0.28);
             }
-            const bp = proj(pt[0], pt[1], pt[2]);
-            items.push({ z: bp.z - 0.30, draw: () => drawSphere(ctx, bp, (0.056 * e) * bp.s, [14, 165, 233]) });
           }
-          // Clean end-fire beam emerging from flared right triangular horn!
-          addBeamLobe(items, proj, ctx, [1.34, ySurf + 0.09, -0.22], [1, 0.04, 0],
-            1.02 * (0.35 + 0.65 * e), 0.22 * (0.35 + 0.65 * e),
-            `rgba(20, 184, 166, ${(0.24 * e).toFixed(2)})`, `rgba(14, 165, 233, ${(0.60 * e).toFixed(2)})`, -0.34, 4.8);
-          addArrow3D(items, proj, ctx, [1.34, ySurf + 0.09, -0.22], [1.34 + 1.08 * e, ySurf + 0.13, -0.22],
-            `rgba(15, 118, 110, ${(0.95 * e).toFixed(2)})`, 2.2, 6.8, -0.42);
+          // Glowing E-field capacitive sparks across the two critical corner gaps
+          const gapPulse = 0.5 + 0.5 * Math.sin(elapsed * 4.5);
+          for (const sx of [-A, A]) {
+            const q = proj(sx, yEl, 0.09);
+            items.push({ z: q.z - 0.36, draw: () => drawSphere(ctx, q, 3.8 + gapPulse * 1.8, [14, 165, 233]) });
+          }
         }
       },
     },
 
-    // ════════════════════════════════════════════════════════════════════════
-    // NO.198 — 磁共振成像（MRI）鸟笼射频容积线圈 (Hayes 1985 Birdcage RF Coil)
-    // 12 copper rungs + top/bottom segmented end-rings w/ chip capacitors +
-    // translucent acrylic bore + rotating uniform circularly-polarized B1+ field!
     // ════════════════════════════════════════════════════════════════════════
     '198': {
       yaw0: 0.48,
@@ -5128,6 +4630,1454 @@
           // Propagation direction indicator arrow along the wire
           addArrow3D(items, proj, ctx, [-0.36, yAxis + 0.48, 0], [0.36, yAxis + 0.48, 0],
             `rgba(180, 83, 9, ${(0.92 * e).toFixed(2)})`, 2.2, 6.2, -0.32);
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.203 — 箭载环绕式全向共形微带天线（Munson Wraparound Rocket Telemetry）
+    // Upright brushed-aluminum cylindrical rocket body + ultra-thin cream PTFE
+    // wraparound microstrip copper band & corporate feed + 360° roll-plane omni!
+    // ════════════════════════════════════════════════════════════════════════
+    '203': {
+      yaw0: 0.44,
+      pitch0: -0.34,
+      yawSwing: 0.34,
+      swingRate: 0.36,
+      dist: 4.85,
+      hudColor: 'rgba(15, 118, 110, 0.94)',
+      hudText: ({ deg }) => `Munson 箭载环绕微带 · 零风阻共形 · 360° 滚转全向遥测 · ωt = ${deg}°`,
+      render({ ctx, proj, items, elapsed, wt, enter }) {
+        const e = enter == null ? 1 : enter;
+        const vis = Math.max(0.65, e);
+        drawShadow(ctx, proj, 0, -0.96, 0, 1.95, 1.95, 0.08);
+
+        const R = 0.50;
+        const segs = 22;
+        const drawCylBand = (y0, y1, rad, rgb, stroke, zBias) => {
+          for (let i = 0; i < segs; i++) {
+            const a0 = (i / segs) * Math.PI * 2;
+            const a1 = ((i + 1) / segs) * Math.PI * 2;
+            addShadedQuad(items, proj, ctx, [
+              [Math.cos(a0) * rad, y0, Math.sin(a0) * rad],
+              [Math.cos(a1) * rad, y0, Math.sin(a1) * rad],
+              [Math.cos(a1) * rad, y1, Math.sin(a1) * rad],
+              [Math.cos(a0) * rad, y1, Math.sin(a0) * rad],
+            ], rgb, stroke, 0.45, zBias, 0.55, 1.15);
+          }
+        };
+
+        // 1. Upright brushed-aluminum cylindrical rocket fuselage barrel + mounting flanges
+        drawCylBand(-0.88, -0.80, R + 0.06, ALU_DARK, 'rgba(51,65,85,0.55)', 0.32);
+        drawCylBand(-0.80, 0.80, R, ALU_LIGHT, 'rgba(71,85,105,0.35)', 0.28);
+        drawCylBand(0.80, 0.88, R + 0.06, ALU_DARK, 'rgba(51,65,85,0.55)', 0.32);
+        // Top cap disc
+        const topCap = [];
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          topCap.push([Math.cos(a) * (R + 0.06), 0.88, Math.sin(a) * (R + 0.06)]);
+        }
+        addShadedQuad(items, proj, ctx, topCap, ALU, 'rgba(51,65,85,0.45)', 0.6, 0.30, 0.65, 1.1);
+
+        // 2. Ultra-thin cream RT/duroid PTFE wraparound conformal dielectric belt
+        const rSub = R + 0.016;
+        drawCylBand(-0.34, 0.34, rSub, [238, 232, 214], 'rgba(148,136,110,0.40)', 0.14);
+
+        // 3. Continuous 360° wraparound copper microstrip patch band + corporate feed ring & 8 feed taps!
+        const rCu = R + 0.026;
+        drawCylBand(-0.08, 0.24, rCu, COPPER_PLATE, 'rgba(124,45,18,0.48)', 0.04);
+        // Corporate feed distribution line wrapping around lower substrate belt
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2;
+          const a1 = ((i + 1) / segs) * Math.PI * 2;
+          addLine(items, proj, ctx,
+            [Math.cos(a0) * (rCu + 0.004), -0.22, Math.sin(a0) * (rCu + 0.004)],
+            [Math.cos(a1) * (rCu + 0.004), -0.22, Math.sin(a1) * (rCu + 0.004)],
+            'rgba(196, 114, 52, 0.96)', 2.4, -0.02);
+        }
+        // 8 symmetric equal-phase feed taps connecting corporate line to bottom edge of wraparound patch
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2;
+          const cx = Math.cos(a) * (rCu + 0.006), cz = Math.sin(a) * (rCu + 0.006);
+          addLine(items, proj, ctx, [cx, -0.22, cz], [cx, -0.08, cz], 'rgba(217, 119, 6, 0.96)', 2.6, -0.04);
+        }
+        // Gold SMA bulkhead feed connector at lower front skirt
+        addBox(items, proj, ctx, 0, -0.58, -(R + 0.08), 0.12, 0.12, 0.18, GOLD_PATCH, 'rgba(113,63,18,0.68)', -0.06);
+
+        // 4. Live physics: Uniform longitudinal in-phase currents + 360° roll-plane omnidirectional waves!
+        const phase = Math.cos(wt);
+        const dir = phase >= 0 ? 1 : -1;
+        const mag = (0.35 + 0.65 * Math.abs(phase)) * vis;
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2 + 0.18;
+          const rr = rCu + 0.065;
+          const ax = Math.cos(a) * rr, az = Math.sin(a) * rr;
+          const dy = 0.14 * mag * dir;
+          addArrow3D(items, proj, ctx, [ax, 0.08 - dy, az], [ax, 0.08 + dy, az],
+            `rgba(234, 88, 12, ${(0.90 * vis).toFixed(2)})`, 1.9, 5.2, -0.18);
+        }
+
+        // Expanding 360° horizontal roll-plane omnidirectional telemetry wave rings
+        const ph = (elapsed * 0.80) % 1;
+        for (let rIdx = 0; rIdx < 3; rIdx++) {
+          const u = (rIdx + ph) / 3;
+          const rad = R + 0.18 + u * 0.88;
+          const al = (0.78 * (1 - u * 0.72) * vis).toFixed(2);
+          const nC = 32;
+          for (let i = 0; i < nC; i++) {
+            const a0 = (i / nC) * Math.PI * 2, a1 = ((i + 1) / nC) * Math.PI * 2;
+            addLine(items, proj, ctx,
+              [Math.cos(a0) * rad, 0.08, Math.sin(a0) * rad],
+              [Math.cos(a1) * rad, 0.08, Math.sin(a1) * rad],
+              `rgba(20, 184, 166, ${al})`, 2.1, -0.26);
+          }
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.204 — 医用 2.45 GHz 微波肿瘤热消融同轴扼流针状天线（MWA Needle）
+    // Clinical ergonomic handle + stainless micro-coax shaft + floating choke sleeve
+    // + distal radiating annular slot + ceramic trocar tip + localized spherical SAR!
+    // ════════════════════════════════════════════════════════════════════════
+    '204': {
+      yaw0: 0.36,
+      pitch0: -0.34,
+      yawSwing: 0.24,
+      swingRate: 0.34,
+      dist: 4.55,
+      hudColor: 'rgba(180, 83, 9, 0.94)',
+      hudText: ({ deg }) => `2.45 GHz 微波肿瘤热消融针 · 浮动扼流套截断倒灌 · 球形近场 SAR · ωt = ${deg}°`,
+      render({ ctx, proj, items, elapsed, wt, enter }) {
+        const e = enter == null ? 1 : enter;
+        const vis = Math.max(0.65, e);
+        drawShadow(ctx, proj, 0, -0.78, 0, 2.95, 1.15, 0.08);
+
+        const yAxis = 0.04;
+        // 1. Two clear acrylic lab specimen cradles holding the needle horizontally
+        for (const cx of [-0.42, 0.14]) {
+          addBox(items, proj, ctx, cx, -0.34, 0, 0.12, 0.68, 0.28,
+            'rgba(226, 240, 250, 0.48)', 'rgba(148, 163, 184, 0.60)', 0.55);
+          addBox(items, proj, ctx, cx, -0.68, 0, 0.26, 0.08, 0.44,
+            'rgba(226, 240, 250, 0.55)', 'rgba(148, 163, 184, 0.65)', 0.58);
+        }
+
+        // 2. Left clinical ergonomic handle (medical white + teal collar + flexible coax tail)
+        addCylX(items, proj, ctx, -1.42, -0.82, yAxis, 0, 0.18, 16, [242, 246, 250], 'rgba(100,116,139,0.52)', 0.18, true);
+        addCylX(items, proj, ctx, -0.82, -0.70, yAxis, 0, 0.14, 14, [13, 148, 136], 'rgba(15,118,110,0.60)', 0.14, true);
+        addLine(items, proj, ctx, [-1.42, yAxis, 0], [-1.66, yAxis - 0.12, 0.08], 'rgba(14, 116, 144, 0.92)', 4.5, 0.25);
+
+        // 3. Slender stainless-steel semi-rigid coaxial needle shaft (with cm depth markings)
+        addCylX(items, proj, ctx, -0.70, 0.64, yAxis, 0, 0.068, 14, ALU_LIGHT, 'rgba(71,85,105,0.55)', 0.08, false);
+        for (const xm of [-0.50, -0.32, -0.14, 0.04]) {
+          addLine(items, proj, ctx, [xm, yAxis + 0.072, -0.02], [xm, yAxis - 0.072, -0.02], 'rgba(30,41,59,0.75)', 1.6, 0.02);
+        }
+
+        // 4. Quarter-wave FLOATING CHOKE SLEEVE (blocks backward surface-wave comet-tail!)
+        addCylX(items, proj, ctx, 0.26, 0.56, yAxis, 0, 0.108, 16, ALU_DARK, 'rgba(30,41,59,0.68)', 0.04, true);
+        addCylX(items, proj, ctx, 0.56, 0.62, yAxis, 0, 0.095, 14, [242, 244, 248], 'rgba(148,163,184,0.55)', 0.04, true);
+
+        // 5. Distal RADIATING ANNULAR SLOT (exposed PTFE dielectric + glowing inner copper conductor)
+        addCylX(items, proj, ctx, 0.62, 0.78, yAxis, 0, 0.068, 14, [248, 245, 232], 'rgba(180,140,80,0.55)', 0.02, false);
+        addCylX(items, proj, ctx, 0.63, 0.77, yAxis, 0, 0.032, 10, COPPER_PLATE, 'rgba(124,45,18,0.72)', 0.0, false);
+
+        // 6. Distal metal tip section + sharp white zirconia ceramic trocar point
+        addCylX(items, proj, ctx, 0.78, 0.96, yAxis, 0, 0.068, 14, ALU_LIGHT, 'rgba(71,85,105,0.55)', 0.02, false);
+        // Conical ceramic trocar tip
+        const xTipBase = 0.96, xTipEnd = 1.22;
+        for (let i = 0; i < 12; i++) {
+          const a0 = (i / 12) * Math.PI * 2, a1 = ((i + 1) / 12) * Math.PI * 2;
+          addShadedQuad(items, proj, ctx, [
+            [xTipBase, yAxis + Math.cos(a0) * 0.068, Math.sin(a0) * 0.068],
+            [xTipBase, yAxis + Math.cos(a1) * 0.068, Math.sin(a1) * 0.068],
+            [xTipEnd, yAxis, 0],
+            [xTipEnd, yAxis, 0],
+          ], [244, 244, 240], 'rgba(100,116,139,0.50)', 0.5, 0.0);
+        }
+
+        // 7. Live physics: Localized pulsing spherical orange-red SAR thermal ablation zone at distal slot!
+        const xSar = 0.78;
+        const pulse = 0.88 + 0.12 * Math.sin(wt * 1.4);
+        // Glowing warm thermal core via custom radial gradient draw item
+        const pSar = proj(xSar, yAxis, 0);
+        items.push({
+          z: pSar.z - 0.12,
+          draw: () => {
+            const rPx = Math.max(18, 0.52 * pulse * pSar.s);
+            ctx.save();
+            const g = ctx.createRadialGradient(pSar.sx, pSar.sy, rPx * 0.08, pSar.sx, pSar.sy, rPx);
+            g.addColorStop(0.0, `rgba(254, 215, 170, ${(0.72 * vis).toFixed(2)})`);
+            g.addColorStop(0.45, `rgba(234, 88, 12, ${(0.42 * vis).toFixed(2)})`);
+            g.addColorStop(0.82, `rgba(220, 38, 38, ${(0.18 * vis).toFixed(2)})`);
+            g.addColorStop(1.0, 'rgba(220, 38, 38, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(pSar.sx, pSar.sy, rPx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          },
+        });
+
+        // 3D wireframe latitude/longitude contours showing high-sphericity (AR ~ 0.92) coagulation sphere
+        for (const rFrac of [0.34, 0.52]) {
+          const rSp = rFrac * pulse;
+          const al = (rFrac < 0.4 ? 0.82 : 0.55) * vis;
+          const col = rFrac < 0.4 ? `rgba(234, 88, 12, ${al.toFixed(2)})` : `rgba(220, 38, 38, ${al.toFixed(2)})`;
+          for (let plane = 0; plane < 3; plane++) {
+            const segs = 24;
+            for (let k = 0; k < segs; k++) {
+              const a0 = (k / segs) * Math.PI * 2, a1 = ((k + 1) / segs) * Math.PI * 2;
+              let pt0, pt1;
+              if (plane === 0) {
+                pt0 = [xSar + Math.cos(a0) * rSp, yAxis + Math.sin(a0) * rSp, 0];
+                pt1 = [xSar + Math.cos(a1) * rSp, yAxis + Math.sin(a1) * rSp, 0];
+              } else if (plane === 1) {
+                pt0 = [xSar + Math.cos(a0) * rSp, yAxis, Math.sin(a0) * rSp];
+                pt1 = [xSar + Math.cos(a1) * rSp, yAxis, Math.sin(a1) * rSp];
+              } else {
+                pt0 = [xSar, yAxis + Math.cos(a0) * rSp, Math.sin(a0) * rSp];
+                pt1 = [xSar, yAxis + Math.cos(a1) * rSp, Math.sin(a1) * rSp];
+              }
+              addLine(items, proj, ctx, pt0, pt1, col, rFrac < 0.4 ? 1.9 : 1.3, -0.24, rFrac < 0.4 ? null : [4, 4]);
+            }
+          }
+        }
+
+        // Teal choke-barrier indicator ring at proximal edge of floating sleeve (blocks shaft back-heating!)
+        for (let k = 0; k < 20; k++) {
+          const a0 = (k / 20) * Math.PI * 2, a1 = ((k + 1) / 20) * Math.PI * 2;
+          addLine(items, proj, ctx,
+            [0.26, yAxis + Math.cos(a0) * 0.22, Math.sin(a0) * 0.22],
+            [0.26, yAxis + Math.cos(a1) * 0.22, Math.sin(a1) * 0.22],
+            `rgba(13, 148, 136, ${(0.92 * vis).toFixed(2)})`, 2.4, -0.28);
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.205 — 斯佩里穹顶超半球扫描透镜相控阵（Sperry Dome Phased-Array Lens）
+    // Flat horizontal gold planar phased array beneath a cutaway hemispherical
+    // passive waveguide-cell refracting dome -> amplifies 45° scan past 90° horizon!
+    // ════════════════════════════════════════════════════════════════════════
+    '205': {
+      yaw0: 0.46,
+      pitch0: -0.34,
+      yawSwing: 0.24,
+      swingRate: 0.30,
+      dist: 5.05,
+      hudColor: 'rgba(14, 116, 144, 0.94)',
+      hudText: ({ elapsed }) => {
+        const innerDeg = Math.round(18 + 30 * (0.5 + 0.5 * Math.sin(elapsed * 0.85)));
+        const outDeg = Math.round(innerDeg * 2.05);
+        return `斯佩里穹顶相控阵 · 平板仅扫 ${innerDeg}° → 穹顶折射放大至 ${outDeg}° 超半球`;
+      },
+      render({ ctx, proj, items, elapsed, wt, enter }) {
+        const e = enter == null ? 1 : enter;
+        const vis = Math.max(0.65, e);
+        drawShadow(ctx, proj, 0, -0.94, 0, 2.75, 2.75, 0.08);
+
+        const yBase = -0.68;
+        const rDome = 1.12;
+
+        // 1. Dark charcoal circular radar pedestal base
+        const segsBase = 24;
+        for (let i = 0; i < segsBase; i++) {
+          const a0 = (i / segsBase) * Math.PI * 2, a1 = ((i + 1) / segsBase) * Math.PI * 2;
+          addShadedQuad(items, proj, ctx, [
+            [Math.cos(a0) * (rDome + 0.08), yBase - 0.18, Math.sin(a0) * (rDome + 0.08)],
+            [Math.cos(a1) * (rDome + 0.08), yBase - 0.18, Math.sin(a1) * (rDome + 0.08)],
+            [Math.cos(a1) * (rDome + 0.08), yBase, Math.sin(a1) * (rDome + 0.08)],
+            [Math.cos(a0) * (rDome + 0.08), yBase, Math.sin(a0) * (rDome + 0.08)],
+          ], BLACK_ANO, 'rgba(15,23,42,0.55)', 0.55, 0.65);
+        }
+        const deckPts = [];
+        for (let i = 0; i < segsBase; i++) {
+          const a = (i / segsBase) * Math.PI * 2;
+          deckPts.push([Math.cos(a) * (rDome + 0.05), yBase, Math.sin(a) * (rDome + 0.05)]);
+        }
+        addShadedQuad(items, proj, ctx, deckPts, [52, 60, 74], 'rgba(30,41,59,0.55)', 0.6, 0.58);
+
+        // 2. Flat horizontal GOLD PLANAR PHASED-ARRAY FEED PLATE sitting inside dome base!
+        const rFeed = 0.72;
+        const yFeed = yBase + 0.04;
+        for (let gx = -3; gx <= 2; gx++) {
+          for (let gz = -3; gz <= 2; gz++) {
+            const x0 = gx * 0.21, x1 = (gx + 1) * 0.21;
+            const z0 = gz * 0.21, z1 = (gz + 1) * 0.21;
+            if (Math.hypot((x0 + x1) * 0.5, (z0 + z1) * 0.5) > rFeed) continue;
+            addShadedQuad(items, proj, ctx, [
+              [x0 + 0.015, yFeed, z0 + 0.015],
+              [x1 - 0.015, yFeed, z0 + 0.015],
+              [x1 - 0.015, yFeed, z1 - 0.015],
+              [x0 + 0.015, yFeed, z1 - 0.015],
+            ], (gx + gz) % 2 === 0 ? GOLD_PATCH : BRASS_RAW, 'rgba(113,63,18,0.65)', 0.55, 0.35);
+          }
+        }
+
+        // 3. Cutaway HEMISPHERICAL PASSIVE WAVEGUIDE-LENS DOME (open front-left window so inner feed is clearly visible!)
+        // Azimuth spans from -0.25 rad around the back (+Z) to 3.65 rad (leaving ~130° front cutaway toward -Z camera!)
+        const nLat = 7, nLon = 16;
+        const lonMin = -0.22, lonMax = Math.PI * 1.18;
+        for (let il = 0; il < nLat; il++) {
+          const th0 = (il / nLat) * (Math.PI * 0.48);
+          const th1 = ((il + 1) / nLat) * (Math.PI * 0.48);
+          for (let ip = 0; ip < nLon; ip++) {
+            const ph0 = lonMin + (ip / nLon) * (lonMax - lonMin);
+            const ph1 = lonMin + ((ip + 1) / nLon) * (lonMax - lonMin);
+            const pt = (th, ph, r) => [
+              Math.sin(th) * Math.cos(ph) * r,
+              yBase + Math.cos(th) * r,
+              Math.sin(th) * Math.sin(ph) * r,
+            ];
+            // Alternating ceramic-white dome matrix & embedded metallic passive waveguide phase-shifter cell
+            const isCell = (il + ip) % 2 === 0;
+            addShadedQuad(items, proj, ctx, [
+              pt(th0, ph0, rDome), pt(th0, ph1, rDome), pt(th1, ph1, rDome), pt(th1, ph0, rDome),
+            ], isCell ? [228, 232, 238] : [188, 198, 210], 'rgba(71,85,105,0.42)', 0.55, 0.14);
+          }
+        }
+        // Highlight cutaway rim thickness showing passive waveguide cells inside the dome shell
+        for (const phEdge of [lonMin, lonMax]) {
+          for (let il = 0; il < nLat; il++) {
+            const th0 = (il / nLat) * (Math.PI * 0.48);
+            const th1 = ((il + 1) / nLat) * (Math.PI * 0.48);
+            const pOut0 = [Math.sin(th0) * Math.cos(phEdge) * rDome, yBase + Math.cos(th0) * rDome, Math.sin(th0) * Math.sin(phEdge) * rDome];
+            const pOut1 = [Math.sin(th1) * Math.cos(phEdge) * rDome, yBase + Math.cos(th1) * rDome, Math.sin(th1) * Math.sin(phEdge) * rDome];
+            const rIn = rDome - 0.11;
+            const pIn0 = [Math.sin(th0) * Math.cos(phEdge) * rIn, yBase + Math.cos(th0) * rIn, Math.sin(th0) * Math.sin(phEdge) * rIn];
+            const pIn1 = [Math.sin(th1) * Math.cos(phEdge) * rIn, yBase + Math.cos(th1) * rIn, Math.sin(th1) * Math.sin(phEdge) * rIn];
+            addShadedQuad(items, proj, ctx, [pIn0, pOut0, pOut1, pIn1],
+              il % 2 === 0 ? BRASS_RAW : ALU_DARK, 'rgba(30,41,59,0.65)', 0.7, 0.04);
+          }
+        }
+
+        // 4. Live physics: Scan-angle amplification! Bottom array launches at modest angle (~45°) ->
+        // passive dome refracts & bends beam cleanly down to & PAST the 90° horizon (~98°)!
+        const scanT = 0.5 + 0.5 * Math.sin(elapsed * 0.85);
+        const thetaIn = 0.34 + 0.48 * scanT;   // 19° .. 47° off zenith inside dome
+        const thetaOut = thetaIn * 2.02;       // 39° .. 95°+ refracted outside dome (past horizon!)
+        const hitX = Math.sin(thetaIn) * rDome;
+        const hitY = yBase + Math.cos(thetaIn) * rDome;
+        const hitZ = 0.0;
+
+        // Internal rays from flat gold bottom array up to dome wall (amber/orange)
+        for (const ox of [-0.24, 0, 0.24]) {
+          addArrow3D(items, proj, ctx,
+            [ox, yFeed + 0.03, 0],
+            [hitX + ox * 0.28, hitY - ox * 0.22, 0],
+            `rgba(234, 88, 12, ${(0.88 * vis).toFixed(2)})`, 2.0, 5.5, -0.22);
+        }
+
+        // Refracted high-gain super-hemispherical beam emerging outward from the dome wall (teal/cyan)
+        const outDir = [Math.sin(thetaOut), Math.cos(thetaOut), 0];
+        const bLen = 1.08 * (0.45 + 0.55 * vis);
+        addBeamLobe(items, proj, ctx, [hitX, hitY, hitZ], outDir, bLen, 0.22 * (0.45 + 0.55 * vis),
+          `rgba(20, 184, 166, ${(0.28 * vis).toFixed(2)})`, `rgba(14, 165, 233, ${(0.68 * vis).toFixed(2)})`, -0.36, 5.0);
+        addArrow3D(items, proj, ctx, [hitX, hitY, hitZ],
+          [hitX + outDir[0] * (bLen + 0.14), hitY + outDir[1] * (bLen + 0.14), hitZ],
+          `rgba(15, 118, 110, ${(0.96 * vis).toFixed(2)})`, 2.6, 7.2, -0.44);
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.206 — 扭转极化格栅无遮挡卡塞格伦天线（Twist-Reflector Cassegrain）
+    // Concave parabolic main dish facing camera (-Z) with 45° diagonal copper twist grid +
+    // central brass horn + translucent horizontal wire-grid subreflector + 90° pol rotation!
+    // ════════════════════════════════════════════════════════════════════════
+    '206': {
+      yaw0: 0.44,
+      pitch0: -0.28,
+      yawSwing: 0.28,
+      swingRate: 0.30,
+      dist: 4.95,
+      hudColor: 'rgba(15, 118, 110, 0.94)',
+      hudText: ({ deg }) => `扭转极化卡塞格伦 · 45° 主面扭转 90° 极化 · 垂直波零遮挡穿透副镜 · ωt = ${deg}°`,
+      render({ ctx, proj, items, elapsed, wt, enter }) {
+        const e = enter == null ? 1 : enter;
+        const vis = Math.max(0.65, e);
+        drawShadow(ctx, proj, 0, -1.04, 0, 2.35, 2.15, 0.08);
+
+        const yC = 0.04;
+        const zVertex = 0.56;
+        const rDish = 0.96;
+        const dishZ = (x, y) => zVertex - 0.30 * (x * x + (y - yC) * (y - yC));
+
+        // 1. Parabolic main dish facing CAMERA (-Z) with crisp 45° DIAGONAL copper twist-reflector grid!
+        const nRad = 5, nAng = 20;
+        for (let ir = 0; ir < nRad; ir++) {
+          const r0 = (ir / nRad) * rDish;
+          const r1 = ((ir + 1) / nRad) * rDish;
+          for (let ia = 0; ia < nAng; ia++) {
+            const a0 = (ia / nAng) * Math.PI * 2;
+            const a1 = ((ia + 1) / nAng) * Math.PI * 2;
+            const p = (r, a) => {
+              const px = Math.cos(a) * r, py = yC + Math.sin(a) * r;
+              return [px, py, dishZ(px, py)];
+            };
+            addShadedQuad(items, proj, ctx, [
+              p(r0, a0), p(r1, a0), p(r1, a1), p(r0, a1),
+            ], [232, 224, 204], 'rgba(148,136,110,0.28)', 0.4, 0.45);
+          }
+        }
+        // Iconic 45° diagonal parallel copper strips across the main parabolic twist-reflector!
+        for (let d = -0.84; d <= 0.84; d += 0.14) {
+          const pts = [];
+          for (let s = -12; s <= 12; s++) {
+            const t = s * 0.08;
+            const px = (t + d) * 0.7071;
+            const pyLocal = (t - d) * 0.7071;
+            if (Math.hypot(px, pyLocal) <= rDish - 0.03) {
+              pts.push([px, yC + pyLocal, dishZ(px, yC + pyLocal) - 0.012]);
+            }
+          }
+          for (let i = 0; i < pts.length - 1; i++) {
+            addLine(items, proj, ctx, pts[i], pts[i + 1], 'rgba(180, 83, 9, 0.90)', 1.7, 0.30);
+          }
+        }
+        // Aluminum outer dish rim + bottom stand
+        for (let ia = 0; ia < nAng; ia++) {
+          const a0 = (ia / nAng) * Math.PI * 2, a1 = ((ia + 1) / nAng) * Math.PI * 2;
+          const x0 = Math.cos(a0) * rDish, y0 = yC + Math.sin(a0) * rDish;
+          const x1 = Math.cos(a1) * rDish, y1 = yC + Math.sin(a1) * rDish;
+          addLine(items, proj, ctx, [x0, y0, dishZ(x0, y0)], [x1, y1, dishZ(x1, y1)], 'rgba(71,85,105,0.88)', 3.2, 0.28);
+        }
+        addBox(items, proj, ctx, 0, -0.96, 0.44, 0.78, 0.10, 0.62, ALU_DARK, 'rgba(30,41,59,0.55)', 0.90);
+        addBox(items, proj, ctx, 0, -0.58, 0.56, 0.14, 0.68, 0.14, ALU, 'rgba(51,65,85,0.55)', 0.85);
+
+        // 2. Central brass waveguide feed horn at vertex pointing toward -Z subreflector
+        addBox(items, proj, ctx, 0, yC, zVertex - 0.14, 0.18, 0.16, 0.28, BRASS_RAW, 'rgba(113,63,18,0.70)', 0.14);
+
+        // 3. Front translucent fiberglass SUBREFLECTOR with HORIZONTAL wire-grid transreflector!
+        const zSub = -0.56;
+        const rSub = 0.42;
+        const subPoly = [];
+        for (let i = 0; i < 20; i++) {
+          const a = (i / 20) * Math.PI * 2;
+          subPoly.push([Math.cos(a) * rSub, yC + Math.sin(a) * rSub, zSub]);
+        }
+        addQuad(items, proj, ctx, subPoly, 'rgba(226, 238, 248, 0.34)', 'rgba(100,116,139,0.72)', 1.6, -0.18);
+        // Horizontal parallel gold wires (reflects H-pol, 100% transparent to V-pol!)
+        for (let dy = -0.34; dy <= 0.34; dy += 0.085) {
+          const halfX = Math.sqrt(Math.max(0, rSub * rSub - dy * dy)) - 0.02;
+          if (halfX > 0.05) {
+            addLine(items, proj, ctx, [-halfX, yC + dy, zSub - 0.006], [halfX, yC + dy, zSub - 0.006],
+              'rgba(217, 119, 6, 0.92)', 1.7, -0.22);
+          }
+        }
+        // 4 thin dielectric struts holding the subreflector
+        for (const ang of [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]) {
+          const sx = Math.cos(ang) * rSub, sy = yC + Math.sin(ang) * rSub;
+          const dx = Math.cos(ang) * (rDish * 0.92), dy = yC + Math.sin(ang) * (rDish * 0.92);
+          addLine(items, proj, ctx, [sx, sy, zSub], [dx, dy, dishZ(dx, dy)], 'rgba(203,213,225,0.85)', 2.0, 0.02);
+        }
+
+        // 4. Live physics: 3-stage polarization rotation magic!
+        // Stage 1: Orange H-pol ray from horn -> horizontal-wire subreflector
+        // Stage 2: Orange H-pol reflects off subreflector -> 45° twist main dish
+        // Stage 3: Turns Teal V-pol (90° rotated!) and shoots STRAIGHT THROUGH subreflector!
+        const hitPoints = [
+          { sub: [-0.18, yC + 0.14, zSub], main: [-0.58, yC + 0.44, dishZ(-0.58, yC + 0.44)] },
+          { sub: [0.18, yC - 0.14, zSub], main: [0.58, yC - 0.44, dishZ(0.58, yC - 0.44)] },
+          { sub: [0.0, yC + 0.18, zSub], main: [0.0, yC + 0.56, dishZ(0.0, yC + 0.56)] },
+        ];
+        for (const hp of hitPoints) {
+          // Horn -> subreflector (Orange H-pol)
+          addLine(items, proj, ctx, [0, yC, zVertex - 0.24], hp.sub,
+            `rgba(234, 88, 12, ${(0.82 * vis).toFixed(2)})`, 1.8, -0.10, [4, 3]);
+          // Subreflector -> 45° twist main dish (Orange H-pol)
+          addLine(items, proj, ctx, hp.sub, hp.main,
+            `rgba(234, 88, 12, ${(0.85 * vis).toFixed(2)})`, 1.8, -0.05);
+          // Main dish -> STRAIGHT THROUGH subreflector toward -Z (Teal V-pol!)
+          addArrow3D(items, proj, ctx, hp.main, [hp.main[0], hp.main[1], -1.24],
+            `rgba(13, 148, 136, ${(0.95 * vis).toFixed(2)})`, 2.3, 6.2, -0.34);
+        }
+        // Central ray shooting directly THROUGH the center of the subreflector to prove zero blockage!
+        addArrow3D(items, proj, ctx, [0, yC - 0.26, dishZ(0, yC - 0.26)], [0, yC - 0.26, -1.28],
+          `rgba(6, 182, 212, ${(0.96 * vis).toFixed(2)})`, 2.5, 6.6, -0.38);
+        // Vertical E-field double-arrow indicator on the emerging V-pol beam
+        const eOsc = Math.sin(wt) * 0.24 * vis;
+        addArrow3D(items, proj, ctx, [0, yC - 0.26 - Math.abs(eOsc) - 0.10, -1.06], [0, yC - 0.26 + Math.abs(eOsc) + 0.10, -1.06],
+          `rgba(2, 132, 199, ${(0.95 * vis).toFixed(2)})`, 2.2, 5.2, -0.42);
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.207 — 雪茄式波纹圆盘串慢波端射天线（Simon–Weill Cigar Disc-on-Rod）
+    // Left brass cylindrical cup launcher + central axial rod + 16 tapered lathe-turned
+    // aluminum/brass discs + tightly bound slow-wave phase rings & sharp end-fire beam!
+    // ════════════════════════════════════════════════════════════════════════
+    '207': {
+      yaw0: 0.42,
+      pitch0: -0.34,
+      yawSwing: 0.26,
+      swingRate: 0.34,
+      dist: 4.75,
+      hudColor: 'rgba(15, 118, 110, 0.94)',
+      hudText: ({ deg }) => `雪茄波纹圆盘串 (Disc-on-Rod) · HE11 慢波端射 · Hansen–Woodyard · ωt = ${deg}°`,
+      render({ ctx, proj, items, elapsed, wt, enter }) {
+        const e = enter == null ? 1 : enter;
+        const vis = Math.max(0.65, e);
+        drawShadow(ctx, proj, 0, -0.80, 0, 3.05, 1.15, 0.08);
+
+        const yAxis = 0.06;
+        // 1. Dark laboratory rail stand & vertical support post under brass launcher cup
+        addBox(items, proj, ctx, -0.96, -0.72, 0, 0.62, 0.09, 0.48, BLACK_ANO, 'rgba(15,23,42,0.55)', 0.90);
+        addBox(items, proj, ctx, -0.96, -0.34, 0, 0.13, 0.68, 0.13, ALU_DARK, 'rgba(51,65,85,0.55)', 0.70);
+
+        // 2. Left spun-brass cylindrical cup launcher + rear gold N-type coaxial connector
+        addCylX(items, proj, ctx, -1.42, -1.24, yAxis, 0, 0.082, 12, GOLD_PATCH, 'rgba(113,63,18,0.68)', 0.35, true);
+        addCylX(items, proj, ctx, -1.24, -0.78, yAxis, 0, 0.34, 18, BRASS_RAW, 'rgba(113,63,18,0.55)', 0.22, true);
+
+        // 3. Central metallic support rod extending from cup launcher to tip (+X)
+        addCylX(items, proj, ctx, -0.82, 1.02, yAxis, 0, 0.052, 12, ALU, 'rgba(71,85,105,0.55)', 0.12, true);
+
+        // 4. 16 lathe-turned circular discs with iconic CIGAR tapered envelope (wider near feed -> slender at tip!)
+        const nDiscs = 16;
+        const xStart = -0.68, xEnd = 0.94;
+        for (let i = 0; i < nDiscs; i++) {
+          const u = i / (nDiscs - 1);
+          const xd = xStart + u * (xEnd - xStart);
+          // Smooth cigar profile: swells slightly after launcher, then gracefully tapers toward tip for match
+          const rDisc = 0.25 * (1 - 0.44 * Math.pow(u, 1.35)) + 0.025 * Math.sin(u * Math.PI);
+          const rgb = i % 3 === 0 ? BRASS_RAW : ALU_LIGHT;
+          addCylX(items, proj, ctx, xd - 0.018, xd + 0.018, yAxis, 0, rDisc, 16, rgb, 'rgba(71,85,105,0.52)', 0.05, true);
+        }
+
+        // 5. Live physics: Bound slow-wave HE11 phase rings sliding along the disc train + sharp end-fire beam!
+        const ph = (elapsed * 0.95) % 1;
+        for (let k = 0; k < 5; k++) {
+          const u = (k + ph) / 5;
+          const xw = xStart + u * (xEnd - xStart + 0.10);
+          const rRing = 0.33 * (1 - 0.32 * u);
+          const al = (0.85 * Math.sin(u * Math.PI) * vis).toFixed(2);
+          const segs = 20;
+          for (let s = 0; s < segs; s++) {
+            const a0 = (s / segs) * Math.PI * 2, a1 = ((s + 1) / segs) * Math.PI * 2;
+            addLine(items, proj, ctx,
+              [xw, yAxis + Math.cos(a0) * rRing, Math.sin(a0) * rRing],
+              [xw, yAxis + Math.cos(a1) * rRing, Math.sin(a1) * rRing],
+              `rgba(20, 184, 166, ${al})`, 2.0, -0.22);
+          }
+        }
+
+        // Sharp circularly-symmetric end-fire pencil beam launching forward off the tapered tip (+X)
+        const bLen = 1.05 * (0.45 + 0.55 * vis);
+        addBeamLobe(items, proj, ctx, [1.02, yAxis, 0], [1, 0, 0], bLen, 0.22 * (0.45 + 0.55 * vis),
+          `rgba(20, 184, 166, ${(0.28 * vis).toFixed(2)})`, `rgba(14, 165, 233, ${(0.68 * vis).toFixed(2)})`, -0.34, 5.4);
+        addArrow3D(items, proj, ctx, [1.02, yAxis, 0], [1.02 + bLen + 0.12, yAxis, 0],
+          `rgba(15, 118, 110, ${(0.96 * vis).toFixed(2)})`, 2.5, 7.0, -0.42);
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.208 — 随钻测井（LWD）钻铤嵌入三轴电磁导向天线（Triaxial Borehole LWD）
+    // Heavy horizontal machined steel drill collar on twin V-blocks + 1 axial &
+    // 2 ±45°-tilted copper-wound induction coil slots + triaxial geo-steering fields!
+    // ════════════════════════════════════════════════════════════════════════
+    '208': {
+      yaw0: 0.42,
+      pitch0: -0.34,
+      yawSwing: 0.26,
+      swingRate: 0.30,
+      dist: 4.90,
+      hudColor: 'rgba(180, 83, 9, 0.94)',
+      hudText: ({ deg }) => `随钻测井 (LWD) 三轴钻铤天线 · 轴向 + ±45° 倾斜线圈 · 360° 地质导向 · ωt = ${deg}°`,
+      render({ ctx, proj, items, elapsed, wt, enter }) {
+        const e = enter == null ? 1 : enter;
+        const vis = Math.max(0.65, e);
+        drawShadow(ctx, proj, 0, -0.84, 0, 3.05, 1.45, 0.08);
+
+        const yAxis = 0.02;
+        const rCollar = 0.36;
+
+        // 1. Twin machined aluminum laboratory V-block cradles
+        for (const vx of [-0.90, 0.90]) {
+          addBox(items, proj, ctx, vx, -0.58, 0, 0.22, 0.46, 0.66, ALU_DARK, 'rgba(30,41,59,0.55)', 0.58);
+          addBox(items, proj, ctx, vx, -0.78, 0, 0.34, 0.08, 0.78, BLACK_ANO, 'rgba(15,23,42,0.55)', 0.62);
+        }
+
+        // 2. Heavy solid non-magnetic stainless-steel drill collar + threaded end joints
+        addCylX(items, proj, ctx, -1.34, -1.16, yAxis, 0, rCollar * 0.72, 16, ALU_DARK, 'rgba(30,41,59,0.62)', 0.30, true);
+        addCylX(items, proj, ctx, 1.16, 1.34, yAxis, 0, rCollar * 0.72, 16, ALU_DARK, 'rgba(30,41,59,0.62)', 0.30, true);
+        addCylX(items, proj, ctx, -1.16, 1.16, yAxis, 0, rCollar, 22, ALU_LIGHT, 'rgba(51,65,85,0.48)', 0.20, true);
+
+        // 3. Three recessed copper-wound induction coil antenna slots (axial 0° + two ±45° tilted coils!)
+        // Helper draws a tilted/axial multi-turn copper coil band + amber PEEK potting rim around collar
+        const drawCollarCoil = (xCenter, tiltRad, colMain, colPeek) => {
+          const segs = 24;
+          const rW = rCollar + 0.018;
+          for (const turnOff of [-0.045, 0, 0.045]) {
+            const isEdge = turnOff !== 0;
+            for (let i = 0; i < segs; i++) {
+              const a0 = (i / segs) * Math.PI * 2;
+              const a1 = ((i + 1) / segs) * Math.PI * 2;
+              const p0 = [
+                xCenter + turnOff + Math.sin(tiltRad) * Math.cos(a0) * rW,
+                yAxis + Math.cos(a0) * rW,
+                Math.sin(a0) * rW,
+              ];
+              const p1 = [
+                xCenter + turnOff + Math.sin(tiltRad) * Math.cos(a1) * rW,
+                yAxis + Math.cos(a1) * rW,
+                Math.sin(a1) * rW,
+              ];
+              addLine(items, proj, ctx, p0, p1, isEdge ? colPeek : colMain, isEdge ? 3.0 : 4.2, -0.02);
+            }
+          }
+        };
+
+        // Left -45° tilted coil, center 0° axial coil, right +45° tilted coil
+        drawCollarCoil(-0.52, -0.68, 'rgba(180, 83, 9, 0.98)', 'rgba(217, 119, 6, 0.78)');
+        drawCollarCoil(0.0, 0.0, 'rgba(194, 92, 24, 0.98)', 'rgba(217, 119, 6, 0.78)');
+        drawCollarCoil(0.52, 0.68, 'rgba(180, 83, 9, 0.98)', 'rgba(217, 119, 6, 0.78)');
+
+        // 4. Translucent geological rock-strata boundary planes (upper shale cap & lower water bed!)
+        for (const [yBed, colBed] of [[0.92, 'rgba(148, 163, 184, 0.16)'], [-0.90, 'rgba(14, 165, 233, 0.14)']]) {
+          addQuad(items, proj, ctx, [
+            [-1.35, yBed, -0.68], [1.35, yBed, -0.68], [1.35, yBed, 0.68], [-1.35, yBed, 0.68],
+          ], colBed, 'rgba(100,116,139,0.34)', 1.0, 0.42);
+        }
+
+        // 5. Live physics: Rotating 3D triaxial directional magnetic dipole sensing loops probing rock boundaries!
+        const rot = elapsed * 1.05;
+        const drawDipoleLoop = (cx, dirX, dirY, dirZ, colRgba) => {
+          const ph = (elapsed * 0.72) % 1;
+          for (let k = 0; k < 2; k++) {
+            const u = (k + ph) / 2;
+            const rL = 0.42 + u * 0.56;
+            const al = (0.82 * (1 - u * 0.58) * vis).toFixed(2);
+            const segs = 22;
+            // Construct orthonormal basis perpendicular to dipole axis d = (dirX, dirY, dirZ)
+            const dLen = Math.hypot(dirX, dirY, dirZ);
+            const dx = dirX / dLen, dy = dirY / dLen, dz = dirZ / dLen;
+            const ux = -dy, uy = dx, uz = 0;
+            const uLen = Math.hypot(ux, uy, uz) || 1;
+            const bx = ux / uLen, by = uy / uLen, bz = uz / uLen;
+            const wx = dy * bz - dz * by, wy = dz * bx - dx * bz, wz = dx * by - dy * bx;
+            for (let s = 0; s < segs; s++) {
+              const a0 = (s / segs) * Math.PI * 2, a1 = ((s + 1) / segs) * Math.PI * 2;
+              const pt = (a) => [
+                cx + (Math.cos(a) * bx + Math.sin(a) * wx) * rL,
+                yAxis + (Math.cos(a) * by + Math.sin(a) * wy) * rL,
+                (Math.cos(a) * bz + Math.sin(a) * wz) * rL,
+              ];
+              addLine(items, proj, ctx, pt(a0), pt(a1), `${colRgba}${al})`, 2.0, -0.26, k === 1 ? [4, 4] : null);
+            }
+          }
+          // Dipole moment directional probing arrow
+          addArrow3D(items, proj, ctx,
+            [cx, yAxis, 0],
+            [cx + dirX * 0.82 * vis, yAxis + dirY * 0.82 * vis, dirZ * 0.82 * vis],
+            `${colRgba}${(0.95 * vis).toFixed(2)})`, 2.2, 6.0, -0.34);
+        };
+
+        // Center axial Z-dipole (teal), left & right rotating ±45° triaxial directional dipoles (amber & cyan)
+        drawDipoleLoop(0.0, 1.0, 0.0, 0.0, 'rgba(13, 148, 136, ');
+        drawDipoleLoop(-0.52, 0.707, 0.707 * Math.cos(rot), 0.707 * Math.sin(rot), 'rgba(234, 88, 12, ');
+        drawDipoleLoop(0.52, 0.707, -0.707 * Math.cos(rot), -0.707 * Math.sin(rot), 'rgba(2, 132, 199, ');
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.209 超低剖面方向性不连续环天线（DDRR）
+    // ════════════════════════════════════════════════════════════════════════
+    '209': {
+      yaw0: 0.46,
+      pitch0: -0.52,
+      yawSwing: 0.22,
+      swingRate: 0.32,
+      dist: 4.10,
+      hudColor: 'rgba(15, 118, 110, 0.94)',
+      hudText: () => 'Boyer DDRR 开口谐振铜环 · 高度仅 λ/40 · 360° 纯垂直极化全向辐射',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.44, 0, 1.56, 1.56, 0.08);
+        const yGnd = -0.24;
+        // Circular brushed-aluminum ground plane disc
+        addCylY(items, proj, ctx, 0, yGnd - 0.08, yGnd, 0, 1.40, 28, ALU_LIGHT, 'rgba(100,116,139,0.5)', 0.65, true);
+        // Low-profile open copper tube ring (340 deg arc at height h ~ 0.24)
+        const yRing = yGnd + 0.24, rRing = 0.96, segs = 32;
+        const aStart = 0.60 * Math.PI, aEnd = 2.42 * Math.PI;
+        for (let s = 0; s < segs; s++) {
+          const a0 = aStart + (s / segs) * (aEnd - aStart);
+          const a1 = aStart + ((s + 1) / segs) * (aEnd - aStart);
+          addLine(items, proj, ctx, [Math.cos(a0) * rRing, yRing, Math.sin(a0) * rRing],
+            [Math.cos(a1) * rRing, yRing, Math.sin(a1) * rRing], 'rgba(202, 112, 34, 0.98)', 6.5, 0.05);
+        }
+        // Grounded vertical post at aStart
+        const gx = Math.cos(aStart) * rRing, gz = Math.sin(aStart) * rRing;
+        addLine(items, proj, ctx, [gx, yGnd, gz], [gx, yRing, gz], 'rgba(180, 83, 9, 0.98)', 6.2, 0.06);
+        // 50 Ohm coaxial feed tap at aStart + 0.28 rad
+        const fx = Math.cos(aStart + 0.30) * rRing, fz = Math.sin(aStart + 0.30) * rRing;
+        addLine(items, proj, ctx, [fx, yGnd, fz], [fx, yRing, fz], 'rgba(220, 38, 38, 0.98)', 4.5, 0.04);
+        // Open-end variable tuning capacitor C_T at aEnd
+        const cx = Math.cos(aEnd) * rRing, cz = Math.sin(aEnd) * rRing;
+        addBox(items, proj, ctx, cx, yGnd + 0.12, cz, 0.16, 0.20, 0.16, [59, 130, 246], 'rgba(30,64,175,0.75)', 0.02);
+        // Expanding 360-degree vertically polarized E_z arrows & concentric omnidirectional waves
+        if (e > 0.04) {
+          for (let k = 0; k < 6; k++) {
+            const a = (k / 6) * Math.PI * 2;
+            const pulse = 0.5 + 0.5 * Math.sin(elapsed * 2.8);
+            addArrow3D(items, proj, ctx, [Math.cos(a) * rRing, yRing + 0.08, Math.sin(a) * rRing],
+              [Math.cos(a) * rRing, yRing + 0.52 + 0.24 * pulse, Math.sin(a) * rRing],
+              `rgba(13, 148, 136, ${(0.85 * e).toFixed(2)})`, 2.0, 5.5, -0.22);
+          }
+          for (let k = 0; k < 3; k++) {
+            const f = (elapsed * 0.58 + k / 3) % 1;
+            const rr = 0.98 + f * 0.72;
+            const al = Math.sin(f * Math.PI) * 0.74 * e;
+            for (let s = 0; s < 24; s++) {
+              const a0 = (s / 24) * Math.PI * 2, a1 = ((s + 1) / 24) * Math.PI * 2;
+              addLine(items, proj, ctx, [Math.cos(a0) * rr, yRing + 0.24, Math.sin(a0) * rr],
+                [Math.cos(a1) * rr, yRing + 0.24, Math.sin(a1) * rr], `rgba(14, 165, 233, ${al.toFixed(2)})`, 2.0, -0.28);
+            }
+          }
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.210 齐柏林 / J 型端馈半波匹配天线（J-Pole）
+    // ════════════════════════════════════════════════════════════════════════
+    '210': {
+      yaw0: 0.36,
+      pitch0: -0.26,
+      yawSwing: 0.22,
+      swingRate: 0.32,
+      dist: 4.35,
+      hudColor: 'rgba(180, 83, 9, 0.94)',
+      hudText: () => 'J-Pole 3λ/4 铜管端馈半波 · 下段 λ/4 反相匹配 · 上段 λ/2 免地网全向辐射',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -1.16, 0, 0.85, 0.85, 0.08);
+        // Weighted base plinth
+        addCylY(items, proj, ctx, 0, -1.16, -1.06, 0, 0.52, 22, ALU_LIGHT, 'rgba(100,116,139,0.5)', 0.65, true);
+        // Lower mounting stub (grounded voltage node!)
+        addCylY(items, proj, ctx, -0.18, -1.06, -0.78, 0, 0.055, 12, COPPER_PLATE, 'rgba(120,53,15,0.6)', 0.25, true);
+        // Horizontal bottom U-shorting bar
+        addCylX(items, proj, ctx, -0.18, 0.24, -0.78, 0, 0.055, 12, COPPER_PLATE, 'rgba(120,53,15,0.6)', 0.22, true);
+        // Main 3λ/4 vertical copper shaft (-0.78 to +1.35)
+        addCylY(items, proj, ctx, -0.18, -0.78, 1.35, 0, 0.055, 12, COPPER_PLATE, 'rgba(120,53,15,0.6)', 0.16, true);
+        // Parallel λ/4 impedance-matching stub (-0.78 to -0.06)
+        addCylY(items, proj, ctx, 0.24, -0.78, -0.06, 0, 0.055, 12, COPPER_PLATE, 'rgba(120,53,15,0.6)', 0.16, true);
+        // 50 Ohm coaxial feed clamp tap near bottom of stub
+        addLine(items, proj, ctx, [-0.18, -0.60, 0.06], [0.56, -0.60, 0.06], 'rgba(30,41,59,0.95)', 4.0, 0.06);
+        addBox(items, proj, ctx, 0.60, -0.60, 0.06, 0.14, 0.10, 0.10, GOLD_PATCH, 'rgba(120,53,15,0.7)', 0.04);
+        // Live standing-wave current envelope on upper λ/2 radiator + expanding omnidirectional rings!
+        if (e > 0.04) {
+          const swing = Math.cos(elapsed * 3.0);
+          for (const side of [-1, 1]) {
+            const pts = [];
+            for (let i = 0; i <= 24; i++) {
+              const u = i / 24;
+              const y = -0.06 + u * 1.41;
+              const amp = Math.sin(u * Math.PI) * 0.28 * swing * side;
+              pts.push([-0.18 + amp, y, 0]);
+            }
+            for (let i = 0; i < pts.length - 1; i++) {
+              addLine(items, proj, ctx, pts[i], pts[i + 1], `rgba(14, 165, 233, ${(0.84 * e).toFixed(2)})`, 2.2, -0.22);
+            }
+          }
+          for (let k = 0; k < 3; k++) {
+            const f = (elapsed * 0.60 + k / 3) % 1;
+            const rr = 0.26 + f * 1.05;
+            const al = Math.sin(f * Math.PI) * 0.74 * e;
+            for (let s = 0; s < 22; s++) {
+              const a0 = (s / 22) * Math.PI * 2, a1 = ((s + 1) / 22) * Math.PI * 2;
+              addLine(items, proj, ctx, [-0.18 + Math.cos(a0) * rr, 0.62, Math.sin(a0) * rr],
+                [-0.18 + Math.cos(a1) * rr, 0.62, Math.sin(a1) * rr], `rgba(13, 148, 136, ${al.toFixed(2)})`, 2.0, -0.28);
+            }
+          }
+        }
+      },
+    },
+
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.211 航天器电离层拖曳导线哨声波天线（绳系甚低频天线）
+    // ════════════════════════════════════════════════════════════════════════
+    '211': {
+      yaw0: 0.44,
+      pitch0: -0.32,
+      yawSwing: 0.22,
+      swingRate: 0.28,
+      dist: 4.55,
+      hudColor: 'rgba(2, 132, 199, 0.96)',
+      hudText: () => '各向异性磁化电离层 · 拖曳导线沿地磁场 B₀ 激发右旋哨声模 Storey 锥 (≤19.5°)',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        // Curved sapphire-blue geomagnetic field lines B0 sweeping diagonally across magnetized plasma
+        for (let m = -2; m <= 2; m++) {
+          const zOff = m * 0.38;
+          const pts = [];
+          for (let i = 0; i <= 20; i++) {
+            const u = i / 20;
+            const x = -1.45 + u * 2.90;
+            const y = -0.95 + u * 1.90 + Math.sin(u * Math.PI) * (0.28 - Math.abs(m) * 0.04);
+            pts.push([x, y, zOff]);
+          }
+          for (let i = 0; i < pts.length - 1; i++) {
+            addLine(items, proj, ctx, pts[i], pts[i + 1], 'rgba(59, 130, 246, 0.34)', 1.5, 0.32);
+          }
+        }
+        // B0 directional reference arrow
+        addArrow3D(items, proj, ctx, [-1.25, -0.82, -0.78], [1.22, 0.80, -0.78], 'rgba(37, 99, 235, 0.72)', 2.0, 6.5, 0.20);
+        // Upper-right NASA TSS-1R gold-foil tethered spherical satellite
+        const qSat = proj(1.08, 0.78, 0);
+        items.push({ z: qSat.z - 0.15, draw: () => drawSphere(ctx, qSat, 20, GOLD_PATCH) });
+        // Lower-left silver plasma-contactor sub-unit
+        const qEnd = proj(-1.05, -0.75, 0);
+        items.push({ z: qEnd.z - 0.15, draw: () => drawSphere(ctx, qEnd, 10, ALU_LIGHT) });
+        // Taut braided copper electrodynamic wire tether connecting satellite and end-mass
+        addLine(items, proj, ctx, [1.02, 0.74, 0], [-1.00, -0.71, 0], 'rgba(217, 119, 6, 0.98)', 4.0, 0.02);
+        addLine(items, proj, ctx, [1.02, 0.74, 0], [-1.00, -0.71, 0], 'rgba(253, 224, 71, 0.65)', 1.4, 0.00);
+        // Live physics: Translucent cyan Storey cone (<=19.5 deg) & animated RHCP whistler-mode helical waves along B0!
+        if (e > 0.04) {
+          // Direction vector u along B0 (from satellite down-left along tether / geomagnetic axis)
+          const dx = -0.819, dy = -0.573; // unit vector in XY
+          const nx = -dy, ny = dx;        // perpendicular in XY
+          // Translucent Storey guidance cone shell
+          const coneSegs = 20;
+          const rApex = 0.08, rBase = 0.56;
+          for (let s = 0; s < coneSegs; s++) {
+            const a0 = (s / coneSegs) * Math.PI * 2, a1 = ((s + 1) / coneSegs) * Math.PI * 2;
+            const p0 = [0.76 + nx * Math.cos(a0) * rApex, 0.55 + ny * Math.cos(a0) * rApex, Math.sin(a0) * rApex];
+            const p1 = [0.76 + nx * Math.cos(a1) * rApex, 0.55 + ny * Math.cos(a1) * rApex, Math.sin(a1) * rApex];
+            const p2 = [-0.62 + nx * Math.cos(a1) * rBase, -0.43 + ny * Math.cos(a1) * rBase, Math.sin(a1) * rBase];
+            const p3 = [-0.62 + nx * Math.cos(a0) * rBase, -0.43 + ny * Math.cos(a0) * rBase, Math.sin(a0) * rBase];
+            addQuad(items, proj, ctx, [p0, p1, p2, p3], `rgba(20, 184, 166, ${(0.11 * e).toFixed(2)})`,
+              s % 4 === 0 ? `rgba(13, 148, 136, ${(0.32 * e).toFixed(2)})` : null, 0.8, -0.12);
+          }
+          // Animated right-hand circularly polarized whistler-mode wave spiral streaming strictly along B0
+          const hPts = [];
+          for (let i = 0; i <= 48; i++) {
+            const u = i / 48;
+            const distAlong = 0.25 + u * 1.65;
+            const cx = 0.90 + dx * distAlong;
+            const cy = 0.65 + dy * distAlong;
+            const rH = 0.09 + u * 0.34;
+            const ang = u * Math.PI * 7.0 - elapsed * 4.2;
+            hPts.push([cx + nx * Math.cos(ang) * rH, cy + ny * Math.cos(ang) * rH, Math.sin(ang) * rH]);
+          }
+          for (let i = 0; i < hPts.length - 1; i++) {
+            addLine(items, proj, ctx, hPts[i], hPts[i + 1], `rgba(14, 165, 233, ${(0.88 * e).toFixed(2)})`, 2.4, -0.30);
+          }
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.212 阿历山德森多调谐长波巨阵（格里梅顿 SAQ 世界遗产）
+    // ════════════════════════════════════════════════════════════════════════
+    '212': {
+      yaw0: 0.56,
+      pitch0: -0.26,
+      yawSwing: 0.24,
+      swingRate: 0.26,
+      dist: 4.85,
+      hudColor: 'rgba(180, 83, 9, 0.96)',
+      hudText: () => '17.2 kHz · 六座 127 m 铁塔并联独立调谐接地 · 接地损耗骤降为 1/N²',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        addShadedQuad(items, proj, ctx, [[-2.05, -0.78, -0.52], [2.05, -0.78, -0.52], [2.05, -0.78, 0.52], [-2.05, -0.78, 0.52]], [226, 230, 224], 'rgba(100,116,139,0.28)', 0.7, 0.35);
+        const xs = [-1.65, -0.99, -0.33, 0.33, 0.99, 1.65];
+        for (let t = 0; t < xs.length; t++) {
+          const x = xs[t];
+          const h = 1.48, y0 = -0.78, y1 = y0 + h;
+          const b = 0.14, top = 0.04;
+          const legs = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+          for (const [sx, sz] of legs) {
+            addLine(items, proj, ctx, [x + sx * b, y0, sz * b], [x + sx * top, y1, sz * top], 'rgba(71, 85, 105, 0.88)', 1.5, 0.08);
+          }
+          for (let lv = 1; lv <= 4; lv++) {
+            const u = lv / 5;
+            const r = b + (top - b) * u, y = y0 + h * u;
+            addLine(items, proj, ctx, [x - r, y, -r], [x + r, y, -r], 'rgba(100,116,139,0.55)', 0.9, 0.1);
+            addLine(items, proj, ctx, [x + r, y, -r], [x + r, y, r], 'rgba(100,116,139,0.55)', 0.9, 0.1);
+            addLine(items, proj, ctx, [x + r, y, r], [x - r, y, r], 'rgba(100,116,139,0.55)', 0.9, 0.1);
+            addLine(items, proj, ctx, [x - r, y, r], [x - r, y, -r], 'rgba(100,116,139,0.55)', 0.9, 0.1);
+          }
+          addLine(items, proj, ctx, [x, y1, -0.36], [x, y1, 0.36], 'rgba(51, 65, 85, 0.92)', 2.4, 0.04);
+          addLine(items, proj, ctx, [x, y1 - 0.12, 0], [x, y1, -0.34], 'rgba(71, 85, 105, 0.72)', 1.1, 0.06);
+          addLine(items, proj, ctx, [x, y1 - 0.12, 0], [x, y1, 0.34], 'rgba(71, 85, 105, 0.72)', 1.1, 0.06);
+          addBox(items, proj, ctx, x, y0 + 0.08, 0.24, 0.16, 0.14, 0.14, BRASS_RAW, 'rgba(120,53,15,0.45)', 0.05);
+          addLine(items, proj, ctx, [x, y1, 0.24], [x, y0 + 0.15, 0.24], 'rgba(217, 119, 6, 0.96)', 2.0, 0.0);
+          if (e > 0.05) {
+            const ph = (elapsed * 1.6) % 1;
+            const yP = y0 + 0.18 + ph * (h - 0.22);
+            addArrow3D(items, proj, ctx, [x, yP - 0.14, 0.26], [x, yP + 0.16, 0.26], `rgba(234, 88, 12, ${(0.92 * e).toFixed(2)})`, 2.2, 5.5, -0.15);
+          }
+        }
+        for (const zW of [-0.32, -0.16, 0, 0.16, 0.32]) {
+          addLine(items, proj, ctx, [xs[0], 0.70, zW], [xs[xs.length - 1], 0.70, zW], 'rgba(180, 83, 9, 0.85)', 1.4, -0.02);
+        }
+        if (e > 0.05) {
+          for (let k = 0; k < 3; k++) {
+            const rW = 0.65 + ((elapsed * 0.45 + k * 0.33) % 1) * 1.45;
+            const alpha = (1 - (rW - 0.65) / 1.45) * 0.42 * e;
+            for (let s = 0; s < 24; s++) {
+              const a0 = (s / 24) * Math.PI * 2, a1 = ((s + 1) / 24) * Math.PI * 2;
+              addLine(items, proj, ctx, [Math.cos(a0) * rW, -0.72, Math.sin(a0) * rW * 0.55], [Math.cos(a1) * rW, -0.72, Math.sin(a1) * rW * 0.55], `rgba(14, 165, 233, ${alpha.toFixed(2)})`, 1.4, -0.1);
+            }
+          }
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.213 抛物柱面焦线数字多波束射电望远镜（CHIME）
+    // ════════════════════════════════════════════════════════════════════════
+    '213': {
+      yaw0: 0.50,
+      pitch0: -0.42,
+      yawSwing: 0.22,
+      swingRate: 0.26,
+      dist: 4.55,
+      hudColor: 'rgba(14, 116, 144, 0.96)',
+      hudText: () => '400–800 MHz · 四具固定抛物柱面 + 1024 焦线数字 FFT 同步多波束',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        const cXs = [-1.17, -0.39, 0.39, 1.17];
+        const halfW = 0.33, lenZ = 2.45;
+        const nU = 8, nZ = 8;
+        for (const cx of cXs) {
+          for (let iz = 0; iz < nZ; iz++) {
+            const z0 = -lenZ * 0.5 + (iz / nZ) * lenZ;
+            const z1 = -lenZ * 0.5 + ((iz + 1) / nZ) * lenZ;
+            for (let iu = 0; iu < nU; iu++) {
+              const u0 = -halfW + (iu / nU) * halfW * 2;
+              const u1 = -halfW + ((iu + 1) / nU) * halfW * 2;
+              const y0 = -0.58 + 2.55 * u0 * u0;
+              const y1 = -0.58 + 2.55 * u1 * u1;
+              addShadedQuad(items, proj, ctx, [[cx + u0, y0, z0], [cx + u1, y1, z0], [cx + u1, y1, z1], [cx + u0, y0, z1]], ALU_LIGHT, 'rgba(100,116,139,0.34)', 0.6, 0.14);
+            }
+          }
+          const yF = 0.08;
+          addLine(items, proj, ctx, [cx, yF, -lenZ * 0.5], [cx, yF, lenZ * 0.5], 'rgba(51, 65, 85, 0.92)', 2.4, -0.05);
+          for (const zs of [-1.0, 0, 1.0]) {
+            addLine(items, proj, ctx, [cx - halfW * 0.85, -0.35, zs], [cx, yF, zs], 'rgba(100,116,139,0.68)', 1.1, 0.02);
+            addLine(items, proj, ctx, [cx + halfW * 0.85, -0.35, zs], [cx, yF, zs], 'rgba(100,116,139,0.68)', 1.1, 0.02);
+          }
+          for (let f = -5; f <= 5; f++) {
+            const zf = f * 0.21;
+            const q = proj(cx, yF - 0.04, zf);
+            items.push({ z: q.z - 0.1, draw: () => drawSphere(ctx, q, 3.0, GOLD_PATCH) });
+          }
+        }
+        if (e > 0.04) {
+          for (let b = -3; b <= 3; b++) {
+            const ang = b * 0.20 + Math.sin(elapsed * 1.1) * 0.03;
+            const xTop = Math.sin(ang) * 0.08;
+            const zTop = Math.sin(ang) * 1.45;
+            const yTop = 0.15 + Math.cos(ang) * 1.35;
+            const pulse = 0.35 + 0.35 * Math.sin(elapsed * 2.8 - Math.abs(b) * 0.8);
+            addLine(items, proj, ctx, [0, 0.10, b * 0.18], [xTop, yTop, zTop], `rgba(14, 165, 233, ${(pulse * e).toFixed(2)})`, 2.0, -0.25);
+          }
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.214 立方方框高前后比方向天线（Cubical Quad）
+    // ════════════════════════════════════════════════════════════════════════
+    '214': {
+      yaw0: 0.62,
+      pitch0: -0.22,
+      yawSwing: 0.28,
+      swingRate: 0.30,
+      dist: 4.35,
+      hudColor: 'rgba(180, 83, 9, 0.96)',
+      hudText: () => '14.2 MHz · 双元闭合 1λ 全波方环 · 无高压尖端零电晕 · 前向高增益',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        addLine(items, proj, ctx, [0, -1.12, 0], [0, 0.02, 0], 'rgba(100,116,139,0.92)', 4.2, 0.12);
+        addLine(items, proj, ctx, [0, 0, -0.78], [0, 0, 0.78], 'rgba(148,163,184,0.96)', 4.5, 0.06);
+        const loops = [
+          { z: 0.62, r: 0.86, col: 'rgba(217, 119, 6, 0.98)', lw: 3.0 },
+          { z: -0.62, r: 0.94, col: 'rgba(146, 64, 14, 0.92)', lw: 2.6 },
+        ];
+        for (const lp of loops) {
+          const pts = [[0, lp.r, lp.z], [lp.r, 0, lp.z], [0, -lp.r, lp.z], [-lp.r, 0, lp.z]];
+          for (const p of pts) {
+            addLine(items, proj, ctx, [0, 0, lp.z], p, 'rgba(203, 213, 225, 0.88)', 2.0, 0.08);
+          }
+          const qHub = proj(0, 0, lp.z);
+          items.push({ z: qHub.z - 0.04, draw: () => drawSphere(ctx, qHub, 7.5, ALU) });
+          for (let i = 0; i < 4; i++) {
+            addLine(items, proj, ctx, pts[i], pts[(i + 1) % 4], lp.col, lp.lw, -0.02);
+          }
+        }
+        const qFeed = proj(0, -0.86, 0.62);
+        items.push({ z: qFeed.z - 0.08, draw: () => drawSphere(ctx, qFeed, 5.5, GOLD_PATCH) });
+        if (e > 0.04) {
+          for (let k = 0; k < 3; k++) {
+            const zW = 0.82 + ((elapsed * 0.65 + k * 0.33) % 1) * 1.15;
+            const rW = 0.22 + (zW - 0.82) * 0.38;
+            const alpha = (1 - (zW - 0.82) / 1.15) * 0.72 * e;
+            for (let s = 0; s < 16; s++) {
+              const a0 = (s / 16) * Math.PI * 2, a1 = ((s + 1) / 16) * Math.PI * 2;
+              addLine(items, proj, ctx, [Math.cos(a0) * rW, Math.sin(a0) * rW, zW], [Math.cos(a1) * rW, Math.sin(a1) * rW, zW], `rgba(14, 165, 233, ${alpha.toFixed(2)})`, 1.8, -0.2);
+            }
+          }
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.215 卡尔·央斯基 1931 “旋转木马”布鲁斯幕阵
+    // ════════════════════════════════════════════════════════════════════════
+    '215': {
+      yaw0: 0.48,
+      pitch0: -0.28,
+      yawSwing: 0.32,
+      swingRate: 0.35,
+      dist: 4.75,
+      hudColor: 'rgba(161, 98, 7, 0.96)',
+      hudText: () => '20.5 MHz · 布鲁斯连续弯折幕阵 + 福特 T 型车轮转盘 · 发现银河系中心射电',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        const rTrack = 1.48;
+        for (let s = 0; s < 36; s++) {
+          const a0 = (s / 36) * Math.PI * 2, a1 = ((s + 1) / 36) * Math.PI * 2;
+          addLine(items, proj, ctx, [Math.cos(a0) * rTrack, -0.78, Math.sin(a0) * rTrack], [Math.cos(a1) * rTrack, -0.78, Math.sin(a1) * rTrack], 'rgba(71, 85, 105, 0.72)', 2.4, 0.25);
+        }
+        const rot = Math.sin(elapsed * 0.45) * 0.35;
+        const cs = Math.cos(rot), sn = Math.sin(rot);
+        const R = (x, y, z) => [x * cs - z * sn, y, x * sn + z * cs];
+        for (const zf of [-0.28, 0.28]) {
+          addLine(items, proj, ctx, R(-1.55, -0.56, zf), R(1.55, -0.56, zf), 'rgba(120, 72, 34, 0.92)', 3.0, 0.10);
+          addLine(items, proj, ctx, R(-1.55, 0.56, zf), R(1.55, 0.56, zf), 'rgba(120, 72, 34, 0.85)', 2.2, 0.10);
+        }
+        for (const wx of [-1.22, 1.22]) {
+          for (const wz of [-0.28, 0.28]) {
+            const qW = proj(...R(wx, -0.68, wz));
+            items.push({ z: qW.z - 0.02, draw: () => drawSphere(ctx, qW, 7.0, DARK_METAL) });
+          }
+        }
+        const nSeg = 8;
+        const step = 2.8 / nSeg;
+        for (const zc of [0.26, -0.26]) {
+          const col = zc > 0 ? 'rgba(217, 165, 32, 0.98)' : 'rgba(161, 120, 42, 0.72)';
+          const lw = zc > 0 ? 2.6 : 1.7;
+          for (let i = 0; i < nSeg; i++) {
+            const x0 = -1.4 + i * step, x1 = x0 + step;
+            const top = i % 2 === 0;
+            addLine(items, proj, ctx, R(x0, -0.46, zc), R(x0, 0.54, zc), col, lw, 0.0);
+            addLine(items, proj, ctx, R(x0, top ? 0.54 : -0.46, zc), R(x1, top ? 0.54 : -0.46, zc), col, lw, 0.0);
+          }
+          addLine(items, proj, ctx, R(1.4, -0.46, zc), R(1.4, 0.54, zc), col, lw, 0.0);
+        }
+        if (e > 0.04) {
+          for (let k = -1; k <= 1; k++) {
+            const prog = (elapsed * 0.7 + (k + 1) * 0.25) % 1;
+            const z0 = 1.65 - prog * 1.15;
+            addArrow3D(items, proj, ctx, R(k * 0.55, 0.18 + (1 - prog) * 0.25, z0), R(k * 0.55, 0.08 + (1 - prog) * 0.25, z0 - 0.35), `rgba(99, 102, 241, ${(0.82 * e).toFixed(2)})`, 2.0, 5.5, -0.22);
+          }
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.216 弗拉索夫斜切圆波导高功率微波模式转换天线（Vlasov Launcher）
+    // ════════════════════════════════════════════════════════════════════════
+    '216': {
+      yaw0: 0.55,
+      pitch0: -0.24,
+      yawSwing: 0.26,
+      swingRate: 0.28,
+      dist: 4.20,
+      hudColor: 'rgba(194, 65, 12, 0.96)',
+      hudText: () => '10–170 GHz · 斜切空心圆波导 + 准光抛物挡板 · TM₀₁ 中空模转线极化窄波束',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        addBox(items, proj, ctx, -1.08, -0.18, 0, 0.14, 0.88, 0.88, ALU_DARK, 'rgba(30,41,59,0.5)', 0.18);
+        const nSeg = 24, rOut = 0.36;
+        for (let i = 0; i < nSeg; i++) {
+          const a0 = (i / nSeg) * Math.PI * 2, a1 = ((i + 1) / nSeg) * Math.PI * 2;
+          const y0 = -0.18 + Math.sin(a0) * rOut, z0 = Math.cos(a0) * rOut;
+          const y1 = -0.18 + Math.sin(a1) * rOut, z1 = Math.cos(a1) * rOut;
+          const xc0 = 0.22 - Math.sin(a0) * 0.44;
+          const xc1 = 0.22 - Math.sin(a1) * 0.44;
+          addShadedQuad(items, proj, ctx, [[-1.02, y0, z0], [xc0, y0, z0], [xc1, y1, z1], [-1.02, y1, z1]], COPPER_PLATE, 'rgba(124,45,18,0.28)', 0.55, 0.04);
+          addLine(items, proj, ctx, [xc0, y0, z0], [xc1, y1, z1], 'rgba(251, 191, 36, 0.95)', 2.0, -0.04);
+        }
+        const mSeg = 12;
+        for (let i = 0; i < mSeg; i++) {
+          const u0 = -0.58 + (i / mSeg) * 1.16, u1 = -0.58 + ((i + 1) / mSeg) * 1.16;
+          const y0 = 0.62 + 0.42 * u0 * u0, y1 = 0.62 + 0.42 * u1 * u1;
+          addShadedQuad(items, proj, ctx, [[-0.22, y0, u0], [0.76, y0 + 0.10, u0], [0.76, y1 + 0.10, u1], [-0.22, y1, u1]], BRASS_RAW, 'rgba(146,64,14,0.34)', 0.65, -0.02);
+        }
+        addLine(items, proj, ctx, [0.58, -0.54, -0.34], [0.58, 0.72, -0.34], 'rgba(226,232,240,0.9)', 2.2, 0.12);
+        addLine(items, proj, ctx, [0.58, -0.54, 0.34], [0.58, 0.72, 0.34], 'rgba(226,232,240,0.9)', 2.2, 0.12);
+        if (e > 0.04) {
+          addArrow3D(items, proj, ctx, [-0.55, -0.18, 0], [0.18, 0.58, 0], `rgba(249, 115, 22, ${(0.88 * e).toFixed(2)})`, 2.2, 6.0, -0.16);
+          addArrow3D(items, proj, ctx, [0.18, 0.58, 0], [1.48, 0.18, 0], `rgba(234, 88, 12, ${(0.95 * e).toFixed(2)})`, 2.6, 7.0, -0.22);
+          for (let k = 0; k < 3; k++) {
+            const t = (elapsed * 0.9 + k * 0.33) % 1;
+            const xW = 0.55 + t * 0.95;
+            const yW = 0.46 - t * 0.28;
+            const rW = 0.14 + t * 0.16;
+            const alpha = (1 - t) * 0.72 * e;
+            for (let s = 0; s < 14; s++) {
+              const a0 = (s / 14) * Math.PI * 2, a1 = ((s + 1) / 14) * Math.PI * 2;
+              addLine(items, proj, ctx, [xW, yW + Math.sin(a0) * rW, Math.cos(a0) * rW], [xW, yW + Math.sin(a1) * rW, Math.cos(a1) * rW], `rgba(249, 115, 22, ${alpha.toFixed(2)})`, 1.7, -0.25);
+            }
+          }
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.217 惠更斯源电小单向心形天线（Ziolkowski Huygens Dipole ESA）
+    // ════════════════════════════════════════════════════════════════════════
+    '217': {
+      yaw0: 0.54,
+      pitch0: -0.28,
+      yawSwing: 0.28,
+      swingRate: 0.30,
+      dist: 4.10,
+      hudColor: 'rgba(13, 148, 136, 0.96)',
+      hudText: () => 'ka ≈ 0.5 · 共址电偶极 (EAD) + 磁环 (CLL) · 惠更斯 (1 + cos θ) 心形单向辐射',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        const nD = 24, rD = 0.72;
+        for (let i = 0; i < nD; i++) {
+          const a0 = (i / nD) * Math.PI * 2, a1 = ((i + 1) / nD) * Math.PI * 2;
+          addShadedQuad(items, proj, ctx, [
+            [0, -0.54, 0], [Math.cos(a0) * rD, -0.54, Math.sin(a0) * rD],
+            [Math.cos(a1) * rD, -0.54, Math.sin(a1) * rD], [0, -0.54, 0],
+          ], [240, 234, 218], 'rgba(148,163,184,0.22)', 0.5, 0.16);
+        }
+        addBox(items, proj, ctx, 0, -0.76, 0, 0.22, 0.34, 0.22, GOLD_PATCH, 'rgba(146,64,14,0.45)', 0.22);
+        addLine(items, proj, ctx, [-0.52, -0.52, 0], [-0.52, 0.42, 0], 'rgba(217, 165, 32, 0.98)', 4.2, 0.02);
+        addLine(items, proj, ctx, [0.52, -0.52, 0], [0.52, 0.42, 0], 'rgba(217, 165, 32, 0.98)', 4.2, 0.02);
+        addLine(items, proj, ctx, [-0.52, 0.42, 0], [0.52, 0.42, 0], 'rgba(217, 165, 32, 0.98)', 4.2, 0.02);
+        addLine(items, proj, ctx, [0, -0.52, 0], [0, -0.08, 0], 'rgba(217, 165, 32, 0.98)', 3.6, 0.01);
+        addLine(items, proj, ctx, [0, 0.08, 0], [0, 0.42, 0], 'rgba(217, 165, 32, 0.98)', 3.6, 0.01);
+        addShadedQuad(items, proj, ctx, [[-0.86, 0.56, -0.05], [-0.08, 0.46, -0.05], [-0.08, 0.66, 0.05], [-0.86, 0.72, 0.05]], GOLD_PATCH, 'rgba(146,64,14,0.45)', 0.8, -0.04);
+        addShadedQuad(items, proj, ctx, [[0.08, 0.46, -0.05], [0.86, 0.56, -0.05], [0.86, 0.72, 0.05], [0.08, 0.66, 0.05]], GOLD_PATCH, 'rgba(146,64,14,0.45)', 0.8, -0.04);
+        if (e > 0.04) {
+          const nC = 32;
+          const scale = 0.56 + 0.05 * Math.sin(elapsed * 2.6);
+          for (let i = 0; i < nC; i++) {
+            const t0 = (i / nC) * Math.PI * 2, t1 = ((i + 1) / nC) * Math.PI * 2;
+            const r0 = scale * (1 + Math.cos(t0)), r1 = scale * (1 + Math.cos(t1));
+            addLine(items, proj, ctx, [Math.sin(t0) * r0, -0.05 + Math.cos(t0) * r0, 0], [Math.sin(t1) * r1, -0.05 + Math.cos(t1) * r1, 0], `rgba(13, 148, 136, ${(0.82 * e).toFixed(2)})`, 2.2, -0.22);
+            addLine(items, proj, ctx, [0, -0.05 + Math.cos(t0) * r0, Math.sin(t0) * r0], [0, -0.05 + Math.cos(t1) * r1, Math.sin(t1) * r1], `rgba(14, 165, 233, ${(0.62 * e).toFixed(2)})`, 1.8, -0.22);
+          }
+          addArrow3D(items, proj, ctx, [0, 0.74, 0], [0, 1.32, 0], `rgba(13, 148, 136, ${(0.94 * e).toFixed(2)})`, 2.4, 6.5, -0.28);
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.218 RATAN-600 变轮廓巨环反射面射电望远镜（576 m 环阵）
+    // ════════════════════════════════════════════════════════════════════════
+    '218': {
+      yaw0: 0.56,
+      pitch0: -0.44,
+      yawSwing: 0.30,
+      swingRate: 0.25,
+      dist: 4.85,
+      hudColor: 'rgba(30, 64, 175, 0.96)',
+      hudText: () => '576 m 变轮廓巨环 · 895 块可调反射板水平聚焦至轨行二次馈源车',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.46, 0, 1.85, 1.85, 0.08);
+        const R = 1.48, nPan = 44, yBase = -0.40, hPan = 0.26;
+        // 895-panel variable-profile ring perimeter
+        for (let i = 0; i < nPan; i++) {
+          const a0 = (i / nPan) * Math.PI * 2;
+          const a1 = ((i + 0.86) / nPan) * Math.PI * 2;
+          const am = (a0 + a1) * 0.5;
+          const active = Math.cos(am - 0.35) > 0.25;
+          const tilt = active ? (0.09 + 0.04 * Math.sin(elapsed * 1.4)) : 0.04;
+          const p0b = [Math.cos(a0) * R, yBase, Math.sin(a0) * R];
+          const p1b = [Math.cos(a1) * R, yBase, Math.sin(a1) * R];
+          const p1t = [Math.cos(a1) * (R + tilt), yBase + hPan, Math.sin(a1) * (R + tilt)];
+          const p0t = [Math.cos(a0) * (R + tilt), yBase + hPan, Math.sin(a0) * (R + tilt)];
+          addShadedQuad(items, proj, ctx, [p0b, p1b, p1t, p0t], active ? [226, 232, 240] : ALU, 'rgba(71,85,105,0.45)', 0.6, 0.04);
+        }
+        // Circular inner railway track
+        const rRail = 0.92;
+        for (let i = 0; i < 36; i++) {
+          const a0 = (i / 36) * Math.PI * 2, a1 = ((i + 1) / 36) * Math.PI * 2;
+          addLine(items, proj, ctx, [Math.cos(a0) * rRail, yBase + 0.01, Math.sin(a0) * rRail], [Math.cos(a1) * rRail, yBase + 0.01, Math.sin(a1) * rRail], 'rgba(100,116,139,0.72)', 1.6, 0.14);
+        }
+        // Straight interior flat-panel reflector chord (South sector flat mirror)
+        for (let i = -5; i < 5; i++) {
+          const x0 = i * 0.16, x1 = (i + 0.9) * 0.16;
+          addShadedQuad(items, proj, ctx, [
+            [x0, yBase, -0.20 + x0 * 0.32], [x1, yBase, -0.20 + x1 * 0.32],
+            [x1, yBase + 0.22, -0.06 + x1 * 0.32], [x0, yBase + 0.22, -0.06 + x0 * 0.32],
+          ], ALU_LIGHT, 'rgba(71,85,105,0.42)', 0.55, 0.08);
+        }
+        // Rail-mounted curved secondary parabolic-cylinder feed cabin
+        const cabA = 0.35 + Math.PI + Math.sin(elapsed * 0.7) * 0.18;
+        const cx = Math.cos(cabA) * (rRail * 0.72), cz = Math.sin(cabA) * (rRail * 0.72);
+        addBox(items, proj, ctx, cx, yBase + 0.14, cz, 0.36, 0.24, 0.26, GOLD_PATCH, 'rgba(146,64,14,0.62)', -0.04);
+        // Incoming celestial rays bouncing horizontally off the active ring sector to the feed cabin
+        if (e > 0.04) {
+          for (const da of [-0.52, -0.26, 0, 0.26, 0.52]) {
+            const ang = 0.35 + da;
+            const px = Math.cos(ang) * R, pz = Math.sin(ang) * R;
+            addArrow3D(items, proj, ctx, [px - 0.18, yBase + 0.92, pz - 0.12], [px, yBase + 0.15, pz], `rgba(56, 189, 248, ${(0.72 * e).toFixed(2)})`, 1.7, 5.0, -0.18);
+            addLine(items, proj, ctx, [px, yBase + 0.15, pz], [cx, yBase + 0.18, cz], `rgba(245, 158, 11, ${(0.88 * e).toFixed(2)})`, 1.9, -0.22);
+          }
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.219 六边形折叠宽带定向天线（Broadband Hexbeam）
+    // ════════════════════════════════════════════════════════════════════════
+    '219': {
+      yaw0: 0.42,
+      pitch0: -0.32,
+      yawSwing: 0.34,
+      swingRate: 0.32,
+      dist: 4.55,
+      hudColor: 'rgba(180, 83, 9, 0.96)',
+      hudText: () => 'Broadband Hexbeam · 六臂倒伞骨架 · W 形有源 + M 形反射器 · ~20 dB 前后比',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        // Central mast & white vertical feed post
+        addLine(items, proj, ctx, [0, -1.18, 0], [0, -0.22, 0], 'rgba(100,116,139,0.95)', 4.2, 0.10);
+        addLine(items, proj, ctx, [0, -0.22, 0], [0, 0.54, 0], 'rgba(241,245,249,0.96)', 4.5, 0.04);
+        const qHub = proj(0, -0.22, 0);
+        items.push({ z: qHub.z - 0.04, draw: () => drawSphere(ctx, qHub, 8.5, ALU) });
+        // Six upward-curving fiberglass spreaders every 60°
+        const spreaders = [];
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          const pts = [];
+          for (let s = 0; s <= 6; s++) {
+            const u = s / 6;
+            const r = u * 1.48;
+            const y = -0.22 + 0.78 * u * u;
+            pts.push([Math.cos(a) * r, y, Math.sin(a) * r]);
+          }
+          spreaders.push(pts);
+          for (let s = 0; s < 6; s++) {
+            addLine(items, proj, ctx, pts[s], pts[s + 1], 'rgba(30, 41, 59, 0.92)', 2.4, 0.02);
+          }
+        }
+        // Multi-band nested W-shaped driven elements (copper) & M-shaped outer reflector wires (amber)
+        for (const band of [{ u: 0.94, colD: 'rgba(217,119,6,0.96)', colR: 'rgba(180,83,9,0.88)' }, { u: 0.72, colD: 'rgba(234,88,12,0.92)', colR: 'rgba(154,52,18,0.82)' }, { u: 0.52, colD: 'rgba(245,158,11,0.88)', colR: 'rgba(180,83,9,0.78)' }]) {
+          const idx = Math.round(band.u * 6);
+          const pt = (k) => spreaders[k % 6][idx];
+          const yFeed = -0.22 + 0.78 * band.u * band.u;
+          // W-shaped driven element: center feed -> spreader 1 -> spreader 0 -> spreader 5 -> back toward spreader 4/2
+          addLine(items, proj, ctx, [0, yFeed, 0], pt(1), band.colD, 2.2, -0.02);
+          addLine(items, proj, ctx, pt(1), pt(0), band.colD, 2.2, -0.02);
+          addLine(items, proj, ctx, [0, yFeed, 0], pt(5), band.colD, 2.2, -0.02);
+          addLine(items, proj, ctx, pt(5), pt(0), band.colD, 2.2, -0.02);
+          // M-shaped reflector spanning rear spreaders 2 -> 3 -> 4
+          addLine(items, proj, ctx, pt(2), pt(3), band.colR, 2.0, 0.0);
+          addLine(items, proj, ctx, pt(3), pt(4), band.colR, 2.0, 0.0);
+          addLine(items, proj, ctx, pt(1), pt(2), 'rgba(148,163,184,0.52)', 1.1, 0.04, [3, 3]);
+          addLine(items, proj, ctx, pt(5), pt(4), 'rgba(148,163,184,0.52)', 1.1, 0.04, [3, 3]);
+        }
+        // Forward unidirectional wavefronts toward +x (spreader 0)
+        if (e > 0.04) {
+          addArrow3D(items, proj, ctx, [0.35, 0.24, 0], [1.82, 0.24, 0], `rgba(14, 165, 233, ${(0.92 * e).toFixed(2)})`, 2.4, 6.5, -0.20);
+          for (let k = 0; k < 3; k++) {
+            const t = (elapsed * 0.78 + k * 0.33) % 1;
+            const xW = 0.95 + t * 0.95;
+            const alpha = (1 - t) * 0.75 * e;
+            const span = 0.28 + t * 0.42;
+            for (let s = -4; s < 4; s++) {
+              const z0 = (s / 4) * span, z1 = ((s + 1) / 4) * span;
+              addLine(items, proj, ctx, [xW - 0.14 * z0 * z0, 0.24, z0], [xW - 0.14 * z1 * z1, 0.24, z1], `rgba(14, 165, 233, ${alpha.toFixed(2)})`, 2.0, -0.22);
+            }
+          }
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.220 倾斜端接宽带折叠偶极子（T2FD）
+    // ════════════════════════════════════════════════════════════════════════
+    '220': {
+      yaw0: 0.34,
+      pitch0: -0.20,
+      yawSwing: 0.26,
+      swingRate: 0.30,
+      dist: 4.45,
+      hudColor: 'rgba(13, 148, 136, 0.96)',
+      hudText: () => '2–30 MHz T2FD · 30° 倾斜双线 + 400 Ω 端接电阻 · 宽带行波免调谐',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.88, 0, 1.9, 0.55, 0.07);
+        // High left mast & low right mast
+        addLine(items, proj, ctx, [-1.42, -0.84, 0], [-1.42, 0.92, 0], 'rgba(51,65,85,0.92)', 4.0, 0.14);
+        addLine(items, proj, ctx, [1.42, -0.84, 0], [1.42, -0.02, 0], 'rgba(51,65,85,0.92)', 4.0, 0.14);
+        const tiltPt = (u, dy) => [-1.36 + u * 2.72, 0.72 - u * 0.92 + dy, 0];
+        // Upper and lower parallel copper wires
+        addLine(items, proj, ctx, tiltPt(0, 0.12), tiltPt(1, 0.12), 'rgba(194, 102, 42, 0.96)', 2.8, 0.0);
+        addLine(items, proj, ctx, tiltPt(0, -0.12), tiltPt(1, -0.12), 'rgba(194, 102, 42, 0.96)', 2.8, 0.0);
+        // End-cap shorting loops
+        addLine(items, proj, ctx, tiltPt(0, -0.12), tiltPt(0, 0.12), 'rgba(194, 102, 42, 0.96)', 2.6, 0.0);
+        addLine(items, proj, ctx, tiltPt(1, -0.12), tiltPt(1, 0.12), 'rgba(194, 102, 42, 0.96)', 2.6, 0.0);
+        // Porcelain spreader bars
+        for (const u of [0.16, 0.34, 0.66, 0.84]) {
+          addLine(items, proj, ctx, tiltPt(u, -0.12), tiltPt(u, 0.12), 'rgba(241, 245, 249, 0.98)', 4.4, -0.02);
+        }
+        // Upper midpoint ceramic finned terminating resistor (400-800 Ohm)
+        const rPos = tiltPt(0.5, 0.12);
+        addBox(items, proj, ctx, rPos[0], rPos[1], 0, 0.30, 0.14, 0.14, [71, 85, 105], 'rgba(15,23,42,0.7)', -0.06);
+        // Lower midpoint black toroidal balun + vertical coax drop
+        const bPos = tiltPt(0.5, -0.12);
+        addBox(items, proj, ctx, bPos[0], bPos[1] - 0.04, 0, 0.22, 0.18, 0.14, BLACK_ANO, 'rgba(15,23,42,0.75)', -0.06);
+        addLine(items, proj, ctx, [bPos[0], bPos[1] - 0.12, 0], [bPos[0], -0.84, 0], 'rgba(30,41,59,0.92)', 3.0, 0.04);
+        // Animated traveling-wave current pulses flowing smoothly from balun to resistor without reflection!
+        if (e > 0.04) {
+          for (const dir of [-1, 1]) {
+            for (let k = 0; k < 3; k++) {
+              const prog = (elapsed * 0.85 + k * 0.33) % 1;
+              const u = prog < 0.5 ? (0.5 + dir * prog) : (0.5 + dir * (1 - prog));
+              const dy = prog < 0.5 ? -0.12 : 0.12;
+              const p = tiltPt(u, dy);
+              const q = proj(p[0], p[1], 0);
+              const col = prog < 0.5 ? [20, 184, 166] : [245, 158, 11];
+              items.push({ z: q.z - 0.12, draw: () => drawSphere(ctx, q, 4.5 * e, col) });
+            }
+          }
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.221 槽式圆柱塔顶电视广播天线（Slotted-Cylinder Pylon）
+    // ════════════════════════════════════════════════════════════════════════
+    '221': {
+      yaw0: 0.42,
+      pitch0: -0.22,
+      yawSwing: 0.36,
+      swingRate: 0.30,
+      dist: 4.65,
+      hudColor: 'rgba(234, 88, 12, 0.96)',
+      hudText: () => 'UHF/DTV 槽式圆柱塔 · 竖直半波轴向缝隙 → 360° 纯水平极化全向辐射',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -1.22, 0, 0.85, 0.85, 0.09);
+        // Heavy bolted steel base flange
+        addCylY(items, proj, ctx, 0, -1.20, -1.06, 0, 0.48, 18, ALU_DARK, 'rgba(30,41,59,0.55)', 0.18, true);
+        // Tall cylindrical aviation-orange & steel waveguide mast
+        const rCyl = 0.25;
+        addCylY(items, proj, ctx, 0, -1.06, -0.32, 0, rCyl, 20, [224, 98, 42], 'rgba(124,45,18,0.32)', 0.10, false);
+        addCylY(items, proj, ctx, 0, -0.32, 0.40, 0, rCyl, 20, ALU_LIGHT, 'rgba(71,85,105,0.34)', 0.10, false);
+        addCylY(items, proj, ctx, 0, 0.40, 1.12, 0, rCyl, 20, [224, 98, 42], 'rgba(124,45,18,0.32)', 0.10, true);
+        // Top lightning spike
+        addLine(items, proj, ctx, [0, 1.12, 0], [0, 1.44, 0], 'rgba(100,116,139,0.96)', 3.0, -0.02);
+        // Axial vertical half-wave radiating slots along 4 azimuth columns
+        for (let col = 0; col < 4; col++) {
+          const a = (col / 4) * Math.PI * 2 + 0.35;
+          const x = Math.cos(a) * (rCyl + 0.012), z = Math.sin(a) * (rCyl + 0.012);
+          for (const yc of [-0.68, 0.04, 0.76]) {
+            addLine(items, proj, ctx, [x, yc - 0.22, z], [x, yc + 0.22, z], 'rgba(15, 23, 42, 0.96)', 5.2, -0.06);
+            addLine(items, proj, ctx, [x, yc - 0.18, z], [x, yc + 0.18, z], 'rgba(251, 191, 36, 0.85)', 1.5, -0.08);
+          }
+        }
+        // Expanding 360° horizontally polarized omnidirectional broadcast wavefront rings
+        if (e > 0.04) {
+          for (let k = 0; k < 3; k++) {
+            const t = (elapsed * 0.65 + k * 0.33) % 1;
+            const rW = 0.36 + t * 1.25;
+            const alpha = (1 - t) * 0.78 * e;
+            for (const yRing of [-0.30, 0.36]) {
+              for (let s = 0; s < 24; s++) {
+                const a0 = (s / 24) * Math.PI * 2, a1 = ((s + 1) / 24) * Math.PI * 2;
+                addLine(items, proj, ctx, [Math.cos(a0) * rW, yRing, Math.sin(a0) * rW], [Math.cos(a1) * rW, yRing, Math.sin(a1) * rW], `rgba(14, 165, 233, ${alpha.toFixed(2)})`, 1.8, -0.22);
+              }
+            }
+          }
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.222 阿尔瓦雷茨“鹰式”变宽波导机械扫描阵（AN/APQ-7 Eagle）
+    // ════════════════════════════════════════════════════════════════════════
+    '222': {
+      yaw0: 0.44,
+      pitch0: -0.34,
+      yawSwing: 0.22,
+      swingRate: 0.26,
+      dist: 4.55,
+      hudColor: 'rgba(15, 118, 110, 0.96)',
+      hudText: ({ elapsed }) => {
+        const scanDeg = Math.round(Math.sin(elapsed * 1.35) * 30);
+        const sgn = scanDeg >= 0 ? '+' : '';
+        return `1943 阿尔瓦雷茨变宽波导 · 宽边 Δa 挤压调相 · 0.45° 窄波束电扫 ${sgn}${scanDeg}°`;
+      },
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.58, 0, 1.95, 0.65, 0.08);
+        const squeeze = Math.sin(elapsed * 1.35);
+        const zWall = -0.18 + squeeze * 0.11; // animated movable broadwall plate!
+        // Airfoil cutaway lower body & fixed front/bottom waveguide channel
+        addBox(items, proj, ctx, 0, -0.28, 0.02, 2.72, 0.10, 0.72, ALU_LIGHT, 'rgba(71,85,105,0.5)', 0.14);
+        addBox(items, proj, ctx, 0, -0.06, 0.26, 2.68, 0.34, 0.08, ALU, 'rgba(51,65,85,0.55)', 0.06);
+        // Movable Alvarez broadwall plate driven by eccentric brass cam rods
+        addBox(items, proj, ctx, 0, -0.06, zWall, 2.58, 0.30, 0.06, [202, 213, 225], 'rgba(15,23,42,0.55)', 0.02);
+        // Brass cam actuator rods behind movable wall
+        for (const cx of [-0.95, 0, 0.95]) {
+          addLine(items, proj, ctx, [cx, -0.06, -0.36], [cx, -0.06, zWall], 'rgba(217, 165, 32, 0.98)', 3.6, 0.0);
+        }
+        addLine(items, proj, ctx, [-1.15, -0.06, -0.36], [1.15, -0.06, -0.36], 'rgba(180, 120, 24, 0.95)', 3.0, 0.02);
+        // Dense linear row of brass dipole probe radiators along leading edge (+z)
+        for (let i = 0; i < 24; i++) {
+          const x = -1.24 + (i / 23) * 2.48;
+          addLine(items, proj, ctx, [x, -0.14, 0.32], [x, 0.06, 0.42], 'rgba(217, 165, 32, 0.98)', 2.1, -0.04);
+        }
+        // Scanning razor-sharp X-band pencil beam sweeping ±30° with waveguide width squeeze!
+        if (e > 0.04) {
+          const th = squeeze * 0.52;
+          const bx = Math.sin(th), bz = Math.cos(th);
+          addBeamLobe(items, proj, ctx, [0, -0.02, 0.42], [bx, 0.12, bz], 1.65 * (0.4 + 0.6 * e), 0.18 * (0.4 + 0.6 * e), `rgba(13, 148, 136, ${(0.28 * e).toFixed(2)})`, `rgba(13, 148, 136, ${(0.72 * e).toFixed(2)})`, -0.30, 6.0);
+          addArrow3D(items, proj, ctx, [0, -0.02, 0.42], [bx * 1.72, 0.16, 0.42 + bz * 1.72], `rgba(13, 148, 136, ${(0.95 * e).toFixed(2)})`, 2.4, 6.5, -0.36);
+        }
+      },
+    },
+    // ════════════════════════════════════════════════════════════════════════
+    // NO.223 频率分集距离—角度耦合相控阵（Frequency Diverse Array, FDA）
+    // ════════════════════════════════════════════════════════════════════════
+    '223': {
+      yaw0: 0.40,
+      pitch0: -0.46,
+      yawSwing: 0.24,
+      swingRate: 0.28,
+      dist: 4.65,
+      hudColor: 'rgba(124, 58, 237, 0.96)',
+      hudText: () => 'FDA 频率分集阵 · fₙ = f₀ + nΔf · 距离—角度 S 形弯曲波束抗主瓣干扰',
+      render({ ctx, proj, items, elapsed, enter }) {
+        const e = enter == null ? 1 : enter;
+        drawShadow(ctx, proj, 0, -0.44, 0, 1.95, 0.95, 0.08);
+        // Dark-green Rogers PCB base + aluminum 8-channel frequency-offset synthesizer manifold
+        addBox(items, proj, ctx, 0, -0.34, 0, 2.74, 0.08, 1.05, [34, 98, 66], 'rgba(15,23,42,0.52)', 0.22);
+        addBox(items, proj, ctx, 0, -0.22, 0.28, 2.52, 0.18, 0.28, ALU_LIGHT, 'rgba(71,85,105,0.52)', 0.12);
+        // 8 gold-copper planar Vivaldi elements with progressively shifted frequency colors (f0 + n*df)
+        const nEl = 8;
+        for (let i = 0; i < nEl; i++) {
+          const x = -1.12 + (i / (nEl - 1)) * 2.24;
+          const phase = Math.cos(elapsed * 2.2 + i * 0.65);
+          const col = [Math.round(218 + 26 * phase), Math.round(168 - 24 * phase), Math.round(48 + 42 * (i / 7))];
+          addShadedQuad(items, proj, ctx, [
+            [x - 0.10, -0.26, -0.14], [x + 0.10, -0.26, -0.14],
+            [x + 0.10, 0.24, -0.14], [x - 0.10, 0.24, -0.14],
+          ], col, 'rgba(120,53,15,0.62)', 0.75, 0.0);
+          // Coax feed jumper from synthesizer manifold to element
+          addLine(items, proj, ctx, [x, -0.22, 0.14], [x, -0.24, -0.12], 'rgba(196, 134, 84, 0.94)', 2.1, 0.04);
+        }
+        // Signature S-shaped range-angle-time coupled FDA beam trajectory bending as range R increases!
+        if (e > 0.04) {
+          const nPts = 28;
+          const prev = [];
+          for (let s = 0; s <= nPts; s++) {
+            const r = 0.15 + (s / nPts) * 1.55;
+            const theta = 0.58 * Math.sin(r * 2.6 - elapsed * 1.8); // range-coupled S-curve!
+            const px = Math.sin(theta) * r;
+            const py = 0.24 + Math.cos(theta) * r * 0.85;
+            const pz = -0.14 - r * 0.22;
+            prev.push([px, py, pz]);
+          }
+          for (let s = 0; s < nPts; s++) {
+            const w = 1.6 + 2.4 * Math.sin((s / nPts) * Math.PI);
+            addLine(items, proj, ctx, prev[s], prev[s + 1], `rgba(139, 92, 246, ${(0.92 * e).toFixed(2)})`, w, -0.26);
+          }
+          // Glowing target-range focus node along S-curve
+          const mid = prev[Math.floor(nPts * 0.58)];
+          const qF = proj(mid[0], mid[1], mid[2]);
+          items.push({ z: qF.z - 0.32, draw: () => drawSphere(ctx, qF, 6.5 * e, [168, 85, 247]) });
         }
       },
     },

@@ -120,9 +120,9 @@ test('applyMuseumCuration blocks audit overrides from polluting clean curatorial
   assert.ok(merged.curatorialStoryTitle.includes('1946'));
 });
 
-test('full 202-exhibit audit: zero audit curatorialNotes, zero dry gain/beam, zero empty platforms, zero unbalanced $', () => {
+test('full 223-exhibit audit: zero audit curatorialNotes, zero dry gain/beam, zero empty platforms, zero unbalanced $', () => {
   const records = loadAll179Exhibits();
-  assert.equal(records.length, 202, 'Expected all 202 exhibits');
+  assert.equal(records.length, 223, 'Expected all 223 exhibits');
 
   const auditNotes = records.filter((r) => isAuditNote(r.final.curatorialNote));
   assert.deepEqual(
@@ -187,26 +187,56 @@ test('subject alignment for previously mismatched exhibits and new exhibits 180-
   assert.ok(byId['183'].curatorialStory.includes('吴大峻') && byId['183'].nameZh.includes('探地雷达'));
   assert.ok(byId['184'].curatorialStory.includes('Auston') && byId['184'].nameZh.includes('光电导'));
   assert.ok(byId['185'].curatorialStory.includes('STAR-RIS') && byId['185'].nameZh.includes('透反一体'));
-  // New exhibits 186-191
+  // New / replaced exhibits: 175-179, 190, 195, 197, 209-211 (classic + ionospheric tether VLF)
+  assert.ok(byId['175'].curatorialStory.includes('BWG') && byId['175'].nameZh.includes('波束波导'));
+  assert.ok(byId['176'].curatorialStory.includes('Mills') && byId['176'].nameZh.includes('米尔斯十字架'));
+  assert.ok(byId['177'].curatorialStory.includes('ELF') && byId['177'].nameZh.includes('接地偶极子'));
+  assert.ok(byId['178'].curatorialStory.includes('ATA 23-11') && byId['178'].nameZh.includes('尾翼切口'));
+  assert.ok(byId['179'].curatorialStory.includes('ESPAR') && byId['179'].nameZh.includes('电控寄生阵'));
   assert.ok(byId['186'].curatorialStory.includes('Van Atta') && byId['186'].nameZh.includes('范阿塔'));
   assert.ok(byId['187'].curatorialStory.includes('Carl E. Baum') && byId['187'].nameZh.includes('IRA'));
   assert.ok(byId['188'].curatorialStory.includes('Steven R. Best') && byId['188'].nameZh.includes('球面折叠'));
   assert.ok(byId['189'].curatorialStory.includes('Quevedo-Teruel') && byId['189'].nameZh.includes('测地线透镜'));
-  assert.ok(byId['190'].curatorialStory.includes('SIM') && byId['190'].nameZh.includes('堆叠智能超表面'));
+  assert.ok(byId['190'].curatorialStory.includes('John Huang') && byId['190'].nameZh.includes('序贯旋转'));
   assert.ok(byId['191'].curatorialStory.includes('APL Photonics') && byId['191'].nameZh.includes('甜甜圈'));
-  // New exhibits 192-197
   assert.ok(byId['192'].curatorialStory.includes('Pillbox') && byId['192'].nameZh.includes('药盒'));
   assert.ok(byId['193'].curatorialStory.includes('John D. Kraus') && byId['193'].nameZh.includes('火山烟雾'));
   assert.ok(byId['194'].curatorialStory.includes('Kildal') && byId['194'].nameZh.includes('间隙波导'));
-  assert.ok(byId['195'].curatorialStory.includes('Alù') && byId['195'].nameZh.includes('非互易'));
+  assert.ok(byId['195'].curatorialStory.includes('Eleven') && byId['195'].nameZh.includes('十一馈源'));
   assert.ok(byId['196'].curatorialStory.includes('Rogers') && byId['196'].nameZh.includes('力学屈曲'));
-  assert.ok(byId['197'].curatorialStory.includes('Nature Photonics') && byId['197'].nameZh.includes('谷霍尔'));
-  // New exhibits 198-202 (worldwide missing antenna classes)
+  assert.ok(byId['197'].curatorialStory.includes('Moxon') && byId['197'].nameZh.includes('莫克森'));
   assert.ok(byId['198'].curatorialStory.includes('Hayes') && byId['198'].nameZh.includes('鸟笼'));
   assert.ok(byId['199'].curatorialStory.includes('Kock') && byId['199'].nameZh.includes('凹透镜'));
   assert.ok(byId['200'].curatorialStory.includes('Alford') && byId['200'].nameZh.includes('阿尔福德'));
   assert.ok(byId['201'].curatorialStory.includes('COMSAT') && byId['201'].nameZh.includes('环面'));
   assert.ok(byId['202'].curatorialStory.includes('Goubau') && byId['202'].nameZh.includes('古鲍'));
+  assert.ok(byId['203'].curatorialStory.includes('Munson') && byId['203'].nameZh.includes('环绕'));
+  assert.ok(byId['204'].curatorialStory.includes('浮动金属扼流') && byId['204'].nameZh.includes('消融'));
+  assert.ok(byId['205'].curatorialStory.includes('Sperry') && byId['205'].nameZh.includes('穹顶'));
+  assert.ok(byId['206'].curatorialStory.includes('Hannan') && byId['206'].nameZh.includes('扭转极化'));
+  assert.ok(byId['207'].curatorialStory.includes('Simon') && byId['207'].nameZh.includes('雪茄'));
+  assert.ok(byId['208'].curatorialStory.includes('PeriScope') && byId['208'].nameZh.includes('随钻测井'));
+  assert.ok(byId['209'].curatorialStory.includes('Boyer') && byId['209'].nameZh.includes('DDRR'));
+  assert.ok(byId['210'].curatorialStory.includes('Beggerow') && byId['210'].nameZh.includes('J 型'));
+  assert.ok(byId['211'].curatorialStory.includes('Storey') && byId['211'].nameZh.includes('哨声波'));
+  assert.ok(byId['212'].curatorialStory.includes('Alexanderson') && byId['212'].nameZh.includes('多调谐'));
+  assert.ok(byId['213'].curatorialStory.includes('CHIME') && byId['213'].nameZh.includes('抛物柱面'));
+  assert.ok(byId['214'].curatorialStory.includes('Clarence') && byId['214'].nameZh.includes('立方方框'));
+  assert.ok(byId['215'].curatorialStory.includes('Jansky') && byId['215'].nameZh.includes('布鲁斯'));
+  assert.ok(byId['216'].curatorialStory.includes('Vlasov') && byId['216'].nameZh.includes('弗拉索夫'));
+  assert.ok(byId['217'].curatorialStory.includes('Ziolkowski') && byId['217'].nameZh.includes('惠更斯源'));
+  assert.ok(byId['218'].curatorialStory.includes('RATAN-600') && byId['218'].nameZh.includes('变轮廓'));
+  assert.ok(byId['219'].curatorialStory.includes('Hexbeam') && byId['219'].nameZh.includes('六边形'));
+  assert.ok(byId['220'].curatorialStory.includes('T2FD') && byId['220'].nameZh.includes('倾斜端接'));
+  assert.ok(byId['221'].curatorialStory.includes('Pylon') && byId['221'].nameZh.includes('槽式圆柱'));
+  assert.ok(byId['222'].curatorialStory.includes('Alvarez') && byId['222'].nameZh.includes('变宽波导'));
+  assert.ok(byId['223'].curatorialStory.includes('Antonik') && byId['223'].nameZh.includes('频率分集'));
+
+  // Verify the 8 removed redundant/conceptual exhibits are completely gone
+  const allNames = Object.values(byId).map((x) => x.nameZh).join(' | ');
+  for (const banned of ['流体天线', '可移动合成孔径', '电子皮肤', '流体连续口径', '波计算超表面', '堆叠智能超表面', '无磁时空调制', '谷霍尔边界态']) {
+    assert.ok(!allNames.includes(banned), `Removed exhibit title should not remain: ${banned}`);
+  }
 });
 
 test('bundle wraps __MuseumArchiveSection and default observation block in KaTeX ew wrapper', () => {
@@ -224,3 +254,67 @@ test('bundle wraps __MuseumArchiveSection and default observation block in KaTeX
   const archCalls = bundle.match(/\(0,G\.jsx\)\(__MuseumArchiveSection,/g) || [];
   assert.equal(archCalls.length, 5, 'Expected all 5 panel renderers (uO, rL, wG, eq, default) to use __MuseumArchiveSection');
 });
+
+test('all 52 post-171 exhibits (NO.172–NO.223) have verified literature citations and locally cached reference images', async () => {
+  const { EXHIBIT_REFS_172_208, EXHIBIT_EXTRA_REFS_172_208 } = await import('../assets/previews/exhibit-refs-172-208.js');
+  const bundle = fs.readFileSync('assets/index-BeTY16-a.js', 'utf8');
+  assert.ok(bundle.includes('...__EXHIBIT_REFS_172_208}'), 'Bundle must merge EXHIBIT_REFS_172_208 into lq');
+  assert.ok(bundle.includes('tq={...__EXHIBIT_EXTRA_REFS_172_208,'), 'Bundle must merge EXHIBIT_EXTRA_REFS_172_208 into tq');
+  assert.ok(bundle.includes('结构对照'), 'Bundle must expose side-by-side 结构对照 mode for NO.172+');
+  assert.ok(bundle.includes('真实发明与原理对照：'), 'Bundle must display explicit real-invention provenance note');
+  assert.ok(bundle.includes('FIG C · 文献实拍 / 原型结构对照（真实发明印证）'), 'Bundle must label FIG C as real published prototype proof');
+
+  for (let id = 172; id <= 223; id++) {
+    const key = String(id);
+    const ref = EXHIBIT_REFS_172_208[key];
+    assert.ok(ref, `Missing EXHIBIT_REFS_172_208 entry for NO.${key}`);
+    assert.ok(typeof ref.title === 'string' && ref.title.length > 12, `Title too short for NO.${key}`);
+    assert.ok(ref.url.startsWith('https://'), `Primary URL must be HTTPS for NO.${key}`);
+    assert.ok(ref.refImage === `../assets/refs/ref_${key}.jpg`, `Unexpected refImage path for NO.${key}`);
+    assert.ok(typeof ref.refSource === 'string' && ref.refSource.length > 10, `Missing refSource for NO.${key}`);
+    assert.ok(typeof ref.refCaption === 'string' && ref.refCaption.length > 30, `Missing refCaption for NO.${key}`);
+    assert.ok(!ref.refCaption.includes('**'), `Raw markdown ** not allowed in refCaption for NO.${key}`);
+    assert.equal((ref.refCaption.match(/\$/g) || []).length % 2, 0, `Unbalanced $ in refCaption for NO.${key}`);
+
+    const diskPath = `assets/refs/ref_${key}.jpg`;
+    assert.ok(fs.existsSync(diskPath), `Missing local reference image on disk: ${diskPath}`);
+    const stat = fs.statSync(diskPath);
+    assert.ok(stat.size >= 10000, `Reference image too small (${stat.size} B): ${diskPath}`);
+
+    const extras = EXHIBIT_EXTRA_REFS_172_208[key];
+    assert.ok(Array.isArray(extras) && extras.length >= 1, `Missing extra literature citations for NO.${key}`);
+    for (const [label, url] of extras) {
+      assert.ok(typeof label === 'string' && label.includes(' · '), `Extra citation label missing tag for NO.${key}: ${label}`);
+      assert.ok(typeof url === 'string' && url.startsWith('https://'), `Extra citation URL invalid for NO.${key}: ${url}`);
+    }
+  }
+});
+
+test('all 52 post-171 exhibits (NO.172–NO.223) have default radiation pattern cuts and S2 analytical models', () => {
+  const defaultsJs = fs.readFileSync('assets/defaults-Cf-1mAbo.js', 'utf8');
+  const bundle = fs.readFileSync('assets/index-BeTY16-a.js', 'utf8');
+  const s2Start = bundle.indexOf('function S2(');
+  const s2End = bundle.indexOf('function C2(', s2Start);
+  const s2Body = bundle.slice(s2Start, s2End);
+
+  for (let id = 172; id <= 223; id++) {
+    const key = String(id);
+    assert.ok(
+      defaultsJs.includes(`n===\`${key}\``),
+      `Missing defaultCuts analytical branch for NO.${key} in assets/defaults-Cf-1mAbo.js`
+    );
+    assert.ok(
+      defaultsJs.includes(`${id}:\``),
+      `Missing operating-condition label for NO.${key} in assets/defaults-Cf-1mAbo.js`
+    );
+    const exIdx = bundle.indexOf(`{"id":"${key}",`);
+    assert.ok(exIdx !== -1, `Exhibit JSON not found for NO.${key}`);
+    const km = /"schematic":\{"kind":"([^"]+)"/.exec(bundle.slice(exIdx, exIdx + 4000));
+    assert.ok(km, `Missing schematic.kind for NO.${key}`);
+    assert.ok(
+      s2Body.includes(`case\`${km[1]}\``),
+      `Missing S2 analytical pattern branch for NO.${key} (kind=${km[1]})`
+    );
+  }
+});
+

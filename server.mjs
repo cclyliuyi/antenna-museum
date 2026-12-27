@@ -6,7 +6,10 @@ import path from 'node:path';
 // 本地缺失的标本图/参考图由服务端同源代理拉取自 GitHub Pages 线上版（带内存缓存），
 // 避免浏览器 302 跨域跳转导致 Three.js WebGL2 texSubImage2D 触发 SecurityError。
 const ORIGIN = 'https://cclyliuyi.github.io/antenna-museum';
-const PORT = Number(process.env.PORT) || 3000;
+const PORT =
+  process.env.NODE_ENV === 'production' && !process.env.NGINX_PORT && process.env.PORT
+    ? Number(process.env.PORT)
+    : Number(process.env.DEFAULT_APP_PORT) || 3000;
 const ROOT = path.resolve(process.cwd());
 const PROXY_CACHE = new Map();
 const MAX_CACHE_BYTES = 48 * 1024 * 1024;
@@ -35,7 +38,7 @@ const MIME = {
   '.mp4': 'video/mp4', '.webm': 'video/webm',
 };
 
-http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   const rawUrl = req.url || '/';
   const qIndex = rawUrl.indexOf('?');
   const rawPath = qIndex >= 0 ? rawUrl.slice(0, qIndex) : rawUrl;
@@ -150,4 +153,14 @@ http.createServer(async (req, res) => {
     res.writeHead(502, { 'Content-Type': 'text/plain' });
     return res.end('bad gateway');
   }
-}).listen(PORT, '0.0.0.0', () => console.log(`antenna museum on http://0.0.0.0:${PORT}`));
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running at http://localhost:${PORT}/ (0.0.0.0:${PORT})`);
+});
+
+for (const sig of ['SIGINT', 'SIGTERM']) {
+  process.on(sig, () => {
+    server.close(() => process.exit(0));
+  });
+}
