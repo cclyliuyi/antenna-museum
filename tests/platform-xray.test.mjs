@@ -14,6 +14,12 @@ import {
   renderPlatformWireframeSvg,
   renderAntennaCloseupSvg,
 } from '../assets/previews/platform-xray-schematics.js';
+import {
+  ANTENNA_CLOSEUP_RENDERS,
+  HOTSPOT_CLOSEUP_OVERRIDES,
+  getAntennaCloseupRender,
+  getCloseupRenderProgress,
+} from '../assets/previews/platform-closeup-renders.js';
 
 test('PLATFORM_DOMAINS and PLATFORM_CATALOG_35 cover all 7 domains and 48 unique platforms', () => {
   assert.equal(PLATFORM_DOMAINS.length, 7);
@@ -148,3 +154,104 @@ test('filterPlatforms and findHotspot work accurately across domains, Chinese ke
   assert.equal(findHotspot(p01, 'p01-wing-le').index, 2);
   assert.equal(findHotspot(p01, 'nonexistent').id, 'p01-nose-aesa');
 });
+
+test('Phase 2 photorealistic antenna close-up renders achieve 100% coverage across all 110 antenna families, 240 hotspots, and 48 platforms', () => {
+  const entries = Object.entries(ANTENNA_CLOSEUP_RENDERS);
+  assert.equal(entries.length, 110);
+
+  for (const [kind, meta] of entries) {
+    assert.ok(meta.image.startsWith('../assets/platforms/closeups/'), `Unexpected image path for ${kind}`);
+    const diskPath = meta.image.replace(/^\.\.\//, '');
+    assert.ok(fs.existsSync(diskPath), `Missing closeup render on disk: ${diskPath}`);
+    const stat = fs.statSync(diskPath);
+    assert.ok(stat.size >= 50000, `Closeup render too small (${stat.size} B): ${diskPath}`);
+    assert.ok(meta.titleZh.length >= 6, `Short titleZh on ${kind}`);
+    assert.ok(meta.captionZh.length >= 15, `Short captionZh on ${kind}`);
+    assert.deepEqual(getAntennaCloseupRender(kind), meta);
+  }
+
+  assert.equal(getAntennaCloseupRender('nonexistent_kind'), null);
+
+  const prog = getCloseupRenderProgress(LIVE_PLATFORMS);
+  assert.equal(prog.renderedKinds, 110);
+  assert.equal(prog.platformSpecificOverrides, Object.keys(HOTSPOT_CLOSEUP_OVERRIDES).length);
+  assert.equal(prog.matchedOverrides, prog.platformSpecificOverrides);
+  assert.equal(prog.totalUniqueAssets, 110 + prog.platformSpecificOverrides);
+  assert.equal(prog.totalUniqueKinds, 110);
+  assert.equal(prog.totalHotspots, 240);
+  assert.equal(prog.renderedHotspots, 240);
+  assert.equal(prog.totalPlatforms, 48);
+  assert.equal(prog.coveredPlatforms, 48, `Expected 48/48 covered platforms, got ${prog.coveredPlatforms}`);
+});
+
+test('platform-specific hotspot cutaway overrides provide distinct hardware renders from shared family defaults', () => {
+  const hotspotMap = new Map();
+  for (const p of LIVE_PLATFORMS) {
+    for (const h of p.hotspots) hotspotMap.set(h.id, h);
+  }
+
+  const overrideEntries = Object.entries(HOTSPOT_CLOSEUP_OVERRIDES);
+  assert.ok(overrideEntries.length >= 16, `Expected >=16 platform-specific overrides, got ${overrideEntries.length}`);
+
+  for (const [hotspotId, meta] of overrideEntries) {
+    const hotspot = hotspotMap.get(hotspotId);
+    assert.ok(hotspot, `Override hotspotId not found in LIVE_PLATFORMS: ${hotspotId}`);
+    assert.equal(meta.baseKind, hotspot.schematicKind, `baseKind mismatch on ${hotspotId}`);
+    assert.ok(meta.image.startsWith('../assets/platforms/closeups/'), `Unexpected override image path for ${hotspotId}`);
+    const diskPath = meta.image.replace(/^\.\.\//, '');
+    assert.ok(fs.existsSync(diskPath), `Missing override closeup render on disk: ${diskPath}`);
+    const stat = fs.statSync(diskPath);
+    assert.ok(stat.size >= 50000, `Override closeup render too small (${stat.size} B): ${diskPath}`);
+    assert.ok(meta.titleZh.length >= 6, `Short titleZh on override ${hotspotId}`);
+    assert.ok(meta.captionZh.length >= 20, `Short captionZh on override ${hotspotId}`);
+
+    const familyDefault = getAntennaCloseupRender(hotspot.schematicKind);
+    const resolved = getAntennaCloseupRender(hotspot.schematicKind, hotspotId);
+    assert.ok(resolved && resolved.isPlatformSpecific, `Expected isPlatformSpecific=true for ${hotspotId}`);
+    assert.notEqual(
+      resolved.image,
+      familyDefault.image,
+      `Override image for ${hotspotId} must differ from shared family default ${hotspot.schematicKind}`
+    );
+  }
+
+  // Verify user-highlighted cross-platform distinctness pairs explicitly
+  assert.notEqual(
+    getAntennaCloseupRender('mmwave_aip', 'p04-mmwave-aip').image,
+    getAntennaCloseupRender('mmwave_aip', 'p09-visor-60g').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('das_ufo_cone', 'p18-ufo-ceiling').image,
+    getAntennaCloseupRender('das_ufo_cone', 'p29-uav-link').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('wearable_textile', 'p30-fabric-patch').image,
+    getAntennaCloseupRender('wearable_textile', 'p35-dcm-telemetry').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('gnss_mushroom', 'p02-gnss-timing').image,
+    getAntennaCloseupRender('gnss_mushroom', 'p47-gnss-patch').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('airliner_blade_vhf', 'p20-spine-blades').image,
+    getAntennaCloseupRender('airliner_blade_vhf', 'p17-roof-5gr').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('mimo_aau', 'p02-5g-aau').image,
+    getAntennaCloseupRender('mimo_aau', 'p25-gondola-relay').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('car_sharkfin', 'p16-sharkfin').image,
+    getAntennaCloseupRender('car_sharkfin', 'p46-agv-5g').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('nfc_coil', 'p04-back-nfc').image,
+    getAntennaCloseupRender('nfc_coil', 'p35-wrist-cuff').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('sector_panel', 'p02-4g-panel').image,
+    getAntennaCloseupRender('sector_panel', 'p19-fm-bay').image
+  );
+});
+
+

@@ -14,6 +14,10 @@ import {
   renderPlatformWireframeSvg,
   renderAntennaCloseupSvg,
 } from './platform-xray-schematics.js';
+import {
+  getAntennaCloseupRender,
+  getCloseupRenderProgress,
+} from './platform-closeup-renders.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -602,6 +606,74 @@ function injectStyles() {
       background: #F8FAFC;
       overflow: hidden;
     }
+    .pxw-closeup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.42rem 0.65rem;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .pxw-closeup-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #0F766E;
+    }
+    .pxw-closeup-label.is-schematic {
+      color: #475569;
+    }
+    .pxw-closeup-pending {
+      font-size: 0.68rem;
+      color: #94A3B8;
+    }
+    .pxw-closeup-tabs {
+      display: inline-flex;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      overflow: hidden;
+    }
+    .pxw-closeup-tab {
+      border: 0;
+      background: transparent;
+      color: #475569;
+      padding: 0.2rem 0.52rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .pxw-closeup-tab + .pxw-closeup-tab {
+      border-left: 1px solid #CBD5E1;
+    }
+    .pxw-closeup-tab[aria-pressed="true"] {
+      background: #0F766E;
+      color: #FFFFFF;
+    }
+    .pxw-closeup-tab:hover:not([aria-pressed="true"]) {
+      background: #E2E8F0;
+      color: #0F172A;
+    }
+    .pxw-closeup-figure {
+      margin: 0;
+      background: #EEF1F5;
+    }
+    .pxw-closeup-photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #0F172A;
+    }
+    .pxw-closeup-caption {
+      padding: 0.48rem 0.68rem;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      color: #475569;
+      background: #F8FAFC;
+      border-top: 1px solid #E2E8F0;
+    }
     .pxw-closeup-svg {
       display: block;
       width: 100%;
@@ -802,6 +874,7 @@ function initPlatformXRayWing() {
   injectStyles();
 
   const progress = getPlatformProgress();
+  const closeupProgress = getCloseupRenderProgress(LIVE_PLATFORMS);
   const domainCounts = getDomainCounts();
   const domainMap = Object.fromEntries(PLATFORM_DOMAINS.map((d) => [d.id, d]));
 
@@ -812,6 +885,7 @@ function initPlatformXRayWing() {
     openPlatformId: null,
     activeHotspotId: null,
     viewMode: 'xray', // 'xray' | 'exterior'
+    closeupMode: 'photo', // 'photo' | 'schematic'
     showCatalog35: false,
   };
 
@@ -1048,8 +1122,10 @@ function initPlatformXRayWing() {
           }</p>
           <p class="pxw-roadmap-sub">${
             progress.remainingCount === 0
-              ? `涵盖消费电子、智能家居与零售医疗、地面基建交通、航空、海事水下、陆地单兵及航天深空探测全部 ${progress.totalCount} 座典型平台；下一步将为剖面透视后的特写天线逐一升级实物级三维硬件渲染。`
-              : `剩余 ${progress.remainingCount} 座新增常见平台（扫地机与割草机、AirTag/领夹麦/电子价签、智能水电气表、家用星链与露营房车、自动驾驶农机与港口集卡、重型运载火箭、大型航空母舰）即将补全，建齐后统一升级实物级天线特写渲染。`
+              ? closeupProgress.renderedHotspots >= closeupProgress.totalHotspots
+                ? `实物三维特写全面收官：共上线 ${closeupProgress.totalUniqueAssets} 张高精度实物剖面（涵盖 ${closeupProgress.renderedKinds} 类核心天线家族 + ${closeupProgress.platformSpecificOverrides} 处跨平台定制造型，覆盖 ${closeupProgress.renderedHotspots} / ${closeupProgress.totalHotspots} 处热点 · ${closeupProgress.coveredPlatforms} / ${closeupProgress.totalPlatforms} 座平台），点击任意热点可在特写框内一键切换「实物渲染 / 原理框图」。`
+                : `实物三维特写升级进行中：已完成 ${closeupProgress.renderedKinds} 大高频核心天线家族实物渲染（覆盖 ${closeupProgress.renderedHotspots} / ${closeupProgress.totalHotspots} 处热点 · ${closeupProgress.coveredPlatforms} / ${closeupProgress.totalPlatforms} 座平台），点击热点可在特写框内一键切换「实物渲染 / 原理框图」。`
+              : `剩余 ${progress.remainingCount} 座新增常见平台即将补全，建齐后统一升级实物级天线特写渲染。`
           }</p>
         </div>
         <button type="button" class="pxw-btn" data-open-catalog35>查看全部 ${progress.totalCount} 平台全谱系名录</button>
@@ -1208,8 +1284,44 @@ function initPlatformXRayWing() {
                   <p class="pxw-dossier-type">${escapeHtml(activeHotspot.antennaType)}</p>
                 </div>
 
-                <div class="pxw-closeup-box">
-                  ${renderAntennaCloseupSvg(activeHotspot.schematicKind)}
+                <div class="pxw-closeup-box" data-testid="platform-closeup-box">
+                  ${(() => {
+                    const closeupRender = getAntennaCloseupRender(activeHotspot.schematicKind, activeHotspot.id);
+                    const showPhoto = Boolean(closeupRender) && state.closeupMode !== 'schematic';
+                    if (closeupRender) {
+                      return `
+                        <div class="pxw-closeup-bar">
+                          <span class="pxw-closeup-label ${showPhoto ? '' : 'is-schematic'}">${showPhoto ? (closeupRender.isPlatformSpecific ? '平台定制三维硬件特写' : '实物三维硬件特写') : '电磁原理结构框图'}</span>
+                          <div class="pxw-closeup-tabs" role="group" aria-label="天线特写视图切换">
+                            <button type="button" class="pxw-closeup-tab" data-closeup-mode="photo" aria-pressed="${showPhoto}">实物渲染</button>
+                            <button type="button" class="pxw-closeup-tab" data-closeup-mode="schematic" aria-pressed="${!showPhoto}">原理框图</button>
+                          </div>
+                        </div>
+                        ${
+                          showPhoto
+                            ? `
+                              <figure class="pxw-closeup-figure">
+                                <img
+                                  src="${escapeHtml(closeupRender.image)}"
+                                  alt="${escapeHtml(closeupRender.titleZh)}"
+                                  class="pxw-closeup-photo"
+                                  referrerpolicy="no-referrer"
+                                />
+                                <figcaption class="pxw-closeup-caption">${escapeHtml(closeupRender.captionZh)}</figcaption>
+                              </figure>
+                            `
+                            : renderAntennaCloseupSvg(activeHotspot.schematicKind)
+                        }
+                      `;
+                    }
+                    return `
+                      <div class="pxw-closeup-bar">
+                        <span class="pxw-closeup-label is-schematic">电磁原理结构框图</span>
+                        <span class="pxw-closeup-pending">实物渲染待升级</span>
+                      </div>
+                      ${renderAntennaCloseupSvg(activeHotspot.schematicKind)}
+                    `;
+                  })()}
                 </div>
 
                 <dl class="pxw-spec-dl">
@@ -1269,6 +1381,12 @@ function initPlatformXRayWing() {
       modalHost.querySelectorAll('[data-view-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.viewMode = btn.dataset.viewMode;
+          renderModals();
+        });
+      });
+      modalHost.querySelectorAll('[data-closeup-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.closeupMode = btn.dataset.closeupMode;
           renderModals();
         });
       });
