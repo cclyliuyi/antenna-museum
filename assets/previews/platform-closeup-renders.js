@@ -1487,6 +1487,41 @@ export const HOTSPOT_CLOSEUP_OVERRIDES = {
     captionZh: '剖切实物：耸立于雾灰隐身航母主桅绝对制高点（旁配检修横桁与避雷针）的白色圆筒形玻璃钢 TACAN 顶鼓纵剖，清晰露出无任何机械转动的全固态电子扫描结构：中央直立银铝与黄铜 L 波段共线偶极子辐射柱，外围环抱一圈等距排布的镀金铜寄生调制振子笼与底座圆形绿色 PIN 二极管高速切换板，底部多路黑海用同轴缆直穿中空主桅。',
     batch: 40,
   },
+  'p04-bottom-lowband': {
+    image: '../assets/platforms/closeups/ov-p04-bottom-lowband.jpg',
+    baseKind: 'frame_slot',
+    titleZh: '5G 旗舰智能手机底部钛合金中框断点 700–960 MHz 低频主集与孔径调谐芯片（剖切）',
+    captionZh: '剖切实物：机身底缘 CNC 钛合金中框沿 USB-C 充电口与扬声器音腔外侧精密注塑断点剖开，可见独立辐射段经多指镀金弹片接入黑色微同轴线，主板端串接高 Q 孔径调谐射频芯片与贴片电感，实时补偿手握电容偏移，守住地下车库与电梯 5G n28 黄金低频弱场通话。',
+    batch: 41,
+  },
+  'p07-gnss-dual': {
+    image: '../assets/platforms/closeups/ov-p07-gnss-dual.jpg',
+    baseKind: 'watch_bezel_loop',
+    titleZh: '智能手表上表缘与表耳净空双频 L1 + L5 运动轨迹 GNSS 环耦天线（剖切）',
+    captionZh: '剖切实物：拉丝钛合金表壳上缘紧邻表带耳轴的弧形净空腔剖视，清晰展现贴合内弧壁走线的镀金双模 L1（1575 MHz）/ L5（1176 MHz）耦合倒 F 辐射带，经琥珀色聚酰亚胺柔性馈线直连绿板陶瓷匹配电容阵，无需厚重陶瓷块即可实现楼宇间抗多径精准跑步轨迹定位。',
+    batch: 41,
+  },
+  'p14-door-choke': {
+    image: '../assets/platforms/closeups/ov-p14-door-choke.jpg',
+    baseKind: 'microwave_choke_door',
+    titleZh: '家用微波炉炉门四周 λ/4 四分之一波长周期齿状扼流密封槽（剖切）',
+    captionZh: '剖切实物：哑黑透波塑胶门框内侧与不锈钢炉门内圈纵剖，露出精密冲压折弯形成的 λ/4（约 30.6 mm）谐振扼流腔与等距周期金属齿片；2.45 GHz 微波沿槽底短路端折返门缝时呈现零欧姆等效射频短路壁，即便不靠金属硬碰硬也能将微波严丝合缝锁死在腔内。',
+    batch: 41,
+  },
+  'p15-uhf-tmatch': {
+    image: '../assets/platforms/closeups/ov-p15-uhf-tmatch.jpg',
+    baseKind: 'uhf_rfid_tag',
+    titleZh: '无源 UHF RFID 标签中心铝箔蚀刻 T-Match 共轭阻抗匹配微环与倒装硅芯（微距）',
+    captionZh: '微距剖切：透明 PET 薄膜基板正中精密蚀刻的亮银铝箔多匝感性耦合微环向内汇聚，经导电胶微凸点直连中央芝麻大的黑色 UHF RFID 整流硅芯片；利用微环感抗精准抵消芯片约 15 − j180 Ω 的大容抗，免去分立电感元件实现极致低成本共轭匹配。',
+    batch: 41,
+  },
+  'p40-geodesic-radome': {
+    image: '../assets/platforms/closeups/ov-p40-geodesic-radome.jpg',
+    baseKind: 'weather_radome_dish',
+    titleZh: '山顶气象雷达正二十面体无规拼缝玻璃钢蜂窝夹层透波雷达罩角接缝（剖切）',
+    captionZh: '剖切实物：抗 16 级台风的纯白疏水气象雷达罩沿随机三角拼缝法兰剖切，清晰呈现薄壁低介电玻璃钢内外蒙皮与金黄色芳纶 Nomex 六角蜂窝夹芯的夹层结构，以及内侧紧固螺栓接缝；在 2.7–10 GHz 频段单程微波透射损耗低于 0.3 dB，同时杜绝暴雨连成水膜导致衰减。',
+    batch: 41,
+  },
 };
 
 export function getAntennaCloseupRender(schematicKind, hotspotId = null) {

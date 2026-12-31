@@ -20,6 +20,29 @@ import {
   getAntennaCloseupRender,
   getCloseupRenderProgress,
 } from '../assets/previews/platform-closeup-renders.js';
+import {
+  SPECTRUM_BANDS,
+  POLARIZATION_FILTERS,
+  CURATED_COMPARE_PAIRS,
+  extractFrequenciesMHz,
+  classifyHotspotBands,
+  classifyHotspotPolarizations,
+  querySpectrumHotspots,
+  getSpectrumBandCounts,
+  buildPlatformComparison,
+  clampSplitPercent,
+  computeZoomOrigin,
+  computeCutawayOverlayLayout,
+  createDetectiveDeck,
+  evaluateDetectiveGuess,
+  loadDetectiveStats,
+  saveDetectiveStats,
+  buildExhibitPlatformIndex,
+  parsePlatformDeepLink,
+  buildPlatformDeepLink,
+  buildPlatformDossierMarkdown,
+  buildPlatformDossierHtml,
+} from '../assets/previews/platform-xray-tools.js';
 
 test('PLATFORM_DOMAINS and PLATFORM_CATALOG_35 cover all 7 domains and 48 unique platforms', () => {
   assert.equal(PLATFORM_DOMAINS.length, 7);
@@ -252,6 +275,185 @@ test('platform-specific hotspot cutaway overrides provide distinct hardware rend
     getAntennaCloseupRender('sector_panel', 'p02-4g-panel').image,
     getAntennaCloseupRender('sector_panel', 'p19-fm-bay').image
   );
+  // Batch 41 newly completed distinct hotspot pairs
+  assert.notEqual(
+    getAntennaCloseupRender('frame_slot', 'p04-top-frame').image,
+    getAntennaCloseupRender('frame_slot', 'p04-bottom-lowband').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('watch_bezel_loop', 'p07-bezel-loop').image,
+    getAntennaCloseupRender('watch_bezel_loop', 'p07-gnss-dual').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('microwave_choke_door', 'p14-door-mesh').image,
+    getAntennaCloseupRender('microwave_choke_door', 'p14-door-choke').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('uhf_rfid_tag', 'p15-uhf-dipole').image,
+    getAntennaCloseupRender('uhf_rfid_tag', 'p15-uhf-tmatch').image
+  );
+  assert.notEqual(
+    getAntennaCloseupRender('weather_radome_dish', 'p40-doppler-dish').image,
+    getAntennaCloseupRender('weather_radome_dish', 'p40-geodesic-radome').image
+  );
 });
 
+test('Spectrum band & polarization classifier covers all 240 live hotspots across every RF band', () => {
+  assert.ok(extractFrequenciesMHz('13.56 MHz NFC').includes(13.56));
+  assert.ok(extractFrequenciesMHz('76 – 81 GHz 毫米波').some((f) => f >= 76000 && f <= 81000));
+  assert.ok(extractFrequenciesMHz('125 kHz 胎压').some((f) => Math.abs(f - 0.125) < 1e-6));
 
+  const allItems = querySpectrumHotspots(LIVE_PLATFORMS);
+  assert.equal(allItems.length, 240);
+  for (const item of allItems) {
+    assert.ok(item.bands.length >= 1, `No band classified for ${item.hotspot.id}`);
+    assert.ok(item.pols.length >= 1, `No polarization classified for ${item.hotspot.id}`);
+  }
+
+  const bandCounts = getSpectrumBandCounts(LIVE_PLATFORMS);
+  assert.equal(bandCounts.all, 240);
+  for (const band of SPECTRUM_BANDS) {
+    if (band.id === 'all') continue;
+    assert.ok(bandCounts[band.id] >= 10, `Expected >=10 hotspots in band ${band.id}, got ${bandCounts[band.id]}`);
+  }
+
+  const mmwAuto = querySpectrumHotspots(LIVE_PLATFORMS, { bandId: 'k_ka_mmw', query: '77 GHz' });
+  assert.ok(mmwAuto.length >= 3);
+  assert.ok(mmwAuto.every((x) => x.bands.includes('k_ka_mmw')));
+
+  const circ = querySpectrumHotspots(LIVE_PLATFORMS, { polId: 'circular' });
+  assert.ok(circ.length >= 20);
+  assert.ok(POLARIZATION_FILTERS.length === 5);
+});
+
+test('Platform side-by-side comparator validates all curated pairs and computes spectrum overlap', () => {
+  const byId = new Map(LIVE_PLATFORMS.map((p) => [p.id, p]));
+  assert.ok(CURATED_COMPARE_PAIRS.length >= 6);
+  for (const pair of CURATED_COMPARE_PAIRS) {
+    const pA = byId.get(pair.a);
+    const pB = byId.get(pair.b);
+    assert.ok(pA && pB, `Curated pair ${pair.id} references missing platform`);
+    const cmp = buildPlatformComparison(pA, pB);
+    assert.equal(cmp.bandMatrix.length, 6);
+    assert.ok(cmp.bandCountA >= 1 && cmp.bandCountB >= 1);
+  }
+
+  const phoneVsAwacs = buildPlatformComparison(byId.get('P04'), byId.get('P21'));
+  assert.ok(phoneVsAwacs.sharedBands.length >= 1);
+});
+
+test('X-Ray scanner split clamp, closeup magnifier origin, and Antenna Detective scoring work accurately', () => {
+  assert.equal(clampSplitPercent(-10), 4);
+  assert.equal(clampSplitPercent(120), 96);
+  assert.equal(clampSplitPercent('bad'), 54);
+  assert.equal(clampSplitPercent(42.34), 42.3);
+
+  assert.deepEqual(computeZoomOrigin(150, 100, { left: 100, top: 50, width: 200, height: 100 }), {
+    xPct: 25,
+    yPct: 50,
+  });
+
+  // Deterministic RNG deck generation with unique platforms
+  let seed = 42;
+  const rng = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+  const deck = createDetectiveDeck(LIVE_PLATFORMS, { count: 5, rng });
+  assert.equal(deck.length, 5);
+  assert.equal(new Set(deck.map((d) => d.platform.id)).size, 5);
+  assert.ok(deck.every((d) => d.clue.antennaName && d.clue.hint));
+
+  const target = { x: 50, y: 50 };
+  assert.equal(evaluateDetectiveGuess(target, 51, 51).tier, 'bullseye');
+  assert.equal(evaluateDetectiveGuess(target, 51, 51).points, 100);
+  assert.equal(evaluateDetectiveGuess(target, 58, 55).tier, 'close');
+  assert.equal(evaluateDetectiveGuess(target, 58, 55).points, 60);
+  assert.equal(evaluateDetectiveGuess(target, 10, 10).tier, 'miss');
+  assert.equal(evaluateDetectiveGuess(target, 10, 10).points, 0);
+
+  // Storage round-trip
+  const mem = new Map();
+  const mockStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, v),
+  };
+  assert.equal(loadDetectiveStats(mockStorage).bestScore, 0);
+  saveDetectiveStats(mockStorage, {
+    bestScore: 420,
+    bestStreak: 4,
+    gamesPlayed: 2,
+    totalHits: 8,
+    totalQuestions: 10,
+  });
+  assert.equal(loadDetectiveStats(mockStorage).bestScore, 420);
+  assert.equal(loadDetectiveStats(mockStorage).bestStreak, 4);
+});
+
+test('computeCutawayOverlayLayout keeps all 5 cutaway portholes in-bounds and non-overlapping across all 48 platforms', () => {
+  for (const p of LIVE_PLATFORMS) {
+    const layout = computeCutawayOverlayLayout(p.hotspots);
+    assert.equal(layout.length, 5, `Expected 5 layout nodes on ${p.id}`);
+    for (const n of layout) {
+      assert.ok(n.cx >= 8.5 && n.cx <= 91.5, `cx out of safe bounds on ${p.id}/${n.id}: ${n.cx}`);
+      assert.ok(n.cy >= 20.5 && n.cy <= 86.5, `cy out of safe bounds on ${p.id}/${n.id}: ${n.cy}`);
+    }
+    for (let i = 0; i < layout.length; i++) {
+      for (let j = i + 1; j < layout.length; j++) {
+        const a = layout[i];
+        const b = layout[j];
+        const overlapX = Math.abs(a.cx - b.cx) < 14.4;
+        const overlapY = Math.abs(a.cy - b.cy) < 23.0;
+        assert.ok(
+          !(overlapX && overlapY),
+          `Cutaway porthole overlap on ${p.id} between #${a.index}(${a.cx},${a.cy}) and #${b.index}(${b.cx},${b.cy})`
+        );
+      }
+    }
+  }
+});
+test('Feature 5: reverse exhibit-to-platform index, deep-link codec, and engineering dossier builders work accurately', () => {
+  const rev = buildExhibitPlatformIndex(LIVE_PLATFORMS);
+  assert.ok(rev.size >= 100, `Expected >=100 exhibits with reverse platform links, got ${rev.size}`);
+  const ex066 = rev.get('066');
+  assert.ok(Array.isArray(ex066) && ex066.length >= 20, 'NO.066 should link to >=20 real-world placements');
+  assert.ok(ex066.every((s) => s.platformId && s.hotspotId && s.platformImage && s.zoneName));
+
+  // Deep-link round-trips
+  assert.deepEqual(parsePlatformDeepLink('#platforms'), {
+    isPlatforms: true,
+    platformId: null,
+    hotspotId: null,
+    viewMode: null,
+  });
+  assert.deepEqual(parsePlatformDeepLink('#platforms/P16/p16-sharkfin?mode=scan'), {
+    isPlatforms: true,
+    platformId: 'P16',
+    hotspotId: 'p16-sharkfin',
+    viewMode: 'scan',
+  });
+  assert.deepEqual(parsePlatformDeepLink('#066'), {
+    isPlatforms: false,
+    platformId: null,
+    hotspotId: null,
+    viewMode: null,
+  });
+  assert.equal(
+    buildPlatformDeepLink({ platformId: 'P16', hotspotId: 'p16-sharkfin', viewMode: 'scan' }),
+    '#platforms/P16/p16-sharkfin?mode=scan'
+  );
+  assert.equal(
+    buildPlatformDeepLink({ platformId: 'P16', hotspotId: 'p16-sharkfin', viewMode: 'xray' }),
+    '#platforms/P16/p16-sharkfin'
+  );
+
+  // Dossier Markdown & HTML export
+  const p16 = LIVE_PLATFORMS.find((p) => p.id === 'P16');
+  const mdFull = buildPlatformDossierMarkdown(p16, '地面基建与现代交通');
+  assert.ok(mdFull.includes('P16') && mdFull.includes('全机隐藏天线清单') && mdFull.includes(p16.hotspots[0].antennaName));
+  const mdSpot = buildPlatformDossierMarkdown(p16, '地面基建与现代交通', p16.hotspots[0]);
+  assert.ok(mdSpot.includes('工作频段') && mdSpot.includes(p16.hotspots[0].zoneName));
+
+  const html = buildPlatformDossierHtml(p16, '地面基建与现代交通');
+  assert.ok(html.startsWith('<!doctype html>') && html.includes('P16') && html.includes(p16.hotspots[4].antennaName));
+});
